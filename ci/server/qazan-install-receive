@@ -1,0 +1,57 @@
+#!/bin/bash
+# Server side of ci/publish_install.sh. Installed as
+# /usr/local/bin/qazan-install-receive and forced as the only command of the
+# qazan-deploy user's SSH key, so that key can do nothing but publish the
+# test install page. Reads a .tar.gz on stdin; only the page's own file
+# names are taken, everything else is ignored.
+set -euo pipefail
+umask 022
+
+DEST=${QAZAN_INSTALL_DIR:-/var/www/qazan-install}
+MAX_BYTES=$((300 * 1024 * 1024))
+ALLOWED='^(index\.html|manifest\.plist|qazan\.ipa|qazan\.apk|icon-57\.png|icon-512\.png|latest\.json|android\.json)$'
+
+WORK=$(mktemp -d)
+trap 'rm -rf "$WORK"' EXIT
+
+head -c "$MAX_BYTES" > "$WORK/in.tgz"
+
+# Every member must be a plain file directly in the archive root.
+while IFS= read -r line; do
+  type=${line:0:1}
+  name=${line##* }
+  name=${name#./}
+  [ "$name" = "" ] || [ "$name" = "." ] && continue
+  if [ "$type" != "-" ] || [[ "$name" == */* ]] || ! [[ "$name" =~ $ALLOWED ]]; then
+    echo "rejected: $name" >&2
+    exit 3
+  fi
+done < <(tar -tvzf "$WORK/in.tgz")
+
+mkdir "$WORK/x"
+tar -xzf "$WORK/in.tgz" -C "$WORK/x" --no-same-owner --no-same-permissions
+
+for f in "$WORK"/x/*; do
+  n=$(basename "$f")
+  [ "$n" = "android.json" ] && continue
+  install -m 644 "$f" "$DEST/.$n.new"
+  mv -f "$DEST/.$n.new" "$DEST/$n"
+  echo "updated $n"
+done
+
+# Android build info goes into downloads.json, keeping the Windows entry.
+if [ -f "$WORK/x/android.json" ]; then
+  python3 - "$DEST/downloads.json" "$WORK/x/android.json" <<'PY'
+import json, sys
+path, new = sys.argv[1], sys.argv[2]
+try:
+    data = json.load(open(path))
+except Exception:
+    data = {}
+data["android"] = json.load(open(new))
+tmp = path + ".new"
+json.dump(data, open(tmp, "w"))
+import os; os.chmod(tmp, 0o644); os.replace(tmp, path)
+PY
+  echo "updated downloads.json"
+fi

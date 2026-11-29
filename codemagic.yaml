@@ -1,0 +1,76 @@
+# Codemagic builds for the test install page (https://api.qazan.app/install/).
+# Both workflows are started by hand from the Codemagic dashboard.
+#
+# One-time setup in Codemagic (Team settings):
+#  - Integrations → App Store Connect: add the API key, name it "Qazan API key"
+#    (Issuer 68accc73-9225-4e19-a192-14158159bdcd, Key ID K53J7KTJ55, the .p8).
+#  - Code signing identities → iOS certificates: generate (or upload) an
+#    Apple Distribution certificate. Ad-hoc profiles are created from it and
+#    cover every iPhone registered in the Apple Developer account.
+#  - Code signing identities → Android keystores: upload the upload keystore,
+#    reference name "qazan_upload".
+#  - Environment variables, group "install_upload" (both secret):
+#      INSTALL_SSH_KEY      base64 of the private key of the server's
+#                           qazan-deploy user (it can only publish this page)
+#      INSTALL_KNOWN_HOSTS  the server's known_hosts line
+workflows:
+  ios-install:
+    name: iPhone → install page
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Qazan API key
+    environment:
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: ad_hoc
+        bundle_identifier: az.qazan.app
+      groups:
+        - install_upload
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: CocoaPods
+        script: |
+          export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+          cd ios && pod install --repo-update
+      - name: Signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+      - name: Publish to install page
+        script: ./ci/publish_install.sh ios
+    artifacts:
+      - build/ios/ipa/*.ipa
+
+  android-install:
+    name: Android → install page
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      flutter: stable
+      android_signing:
+        - qazan_upload
+      groups:
+        - install_upload
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Signing (android/key.properties)
+        script: |
+          cat > android/key.properties <<EOF
+          storeFile=$CM_KEYSTORE_PATH
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          EOF
+      - name: Build APK
+        script: flutter build apk --release
+      - name: Publish to install page
+        script: ./ci/publish_install.sh android
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
