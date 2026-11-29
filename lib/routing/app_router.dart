@@ -216,6 +216,20 @@ final Provider<GoRouter> appRouterProvider = Provider<GoRouter>((Ref ref) {
             path: '/nfc',
             builder: (_, __) => const NfcTapScreen(),
           ),
+          // Card link (https://api.qazan.app/t/<token>): an iPhone reads it
+          // from the card in the background and opens the app here. The tap
+          // is sent once the home screen is up; this path never shows.
+          GoRoute(
+            path: '/t/:token',
+            redirect: (BuildContext _, GoRouterState state) {
+              final String token = state.pathParameters['token'] ?? '';
+              if (token.isNotEmpty) {
+                WidgetsBinding.instance.addPostFrameCallback(
+                    (_) => submitCardLink(ref, token));
+              }
+              return UserRole.customer.landingPath;
+            },
+          ),
           GoRoute(
             path: '/profile',
             builder: (_, __) => const ProfileScreen(),

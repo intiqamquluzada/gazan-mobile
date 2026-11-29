@@ -17,8 +17,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTop"
-            android:taskAffinity=""
+            android:launchMode="singleTask"
             android:theme="@style/LaunchTheme"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
             android:hardwareAccelerated="true"
@@ -31,6 +30,11 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- Card taps arrive through MainActivity's NFC channel; the
+                 card link must not also be routed as a deep link. -->
+            <meta-data
+              android:name="flutter_deeplinking_enabled"
+              android:value="false" />
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -44,6 +48,17 @@
                     android:scheme="vnd.android.nfc"
                     android:host="ext"
                     android:pathPrefix="/qazan.az:tag"/>
+            </intent-filter>
+            <!-- Cards written since Nov 2026 lead with the card link
+                 https://api.qazan.app/t/<token> (read by iPhones in the
+                 background); the AAR keeps Android dispatching it to us. -->
+            <intent-filter>
+                <action android:name="android.nfc.action.NDEF_DISCOVERED"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data
+                    android:scheme="https"
+                    android:host="api.qazan.app"
+                    android:pathPrefix="/t/"/>
             </intent-filter>
         </activity>
         <!-- Push messages that arrive while the app is closed use this channel. -->

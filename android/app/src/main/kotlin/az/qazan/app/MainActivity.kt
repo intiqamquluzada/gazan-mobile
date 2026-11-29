@@ -2,6 +2,7 @@ package az.qazan.app
 
 import android.content.Intent
 import android.nfc.NdefMessage
+import android.nfc.NdefRecord
 import android.nfc.NfcAdapter
 import android.os.Bundle
 import android.os.Parcelable
@@ -63,11 +64,12 @@ class MainActivity : FlutterActivity() {
         @Suppress("DEPRECATION")
         val raw: Array<Parcelable> =
             intent.getParcelableArrayExtra(NfcAdapter.EXTRA_NDEF_MESSAGES) ?: return null
-        val token = raw.filterIsInstance<NdefMessage>()
-            .flatMap { it.records.asList() }
+        val records = raw.filterIsInstance<NdefMessage>().flatMap { it.records.asList() }
+        val token = records
             .firstOrNull { String(it.type, Charsets.UTF_8) == TAG_TYPE }
             ?.let { String(it.payload, Charsets.UTF_8).trim() }
             ?.takeIf { it.isNotEmpty() }
+            ?: records.firstNotNullOfOrNull { linkToken(it) }
             ?: return null
         val uid = intent.getByteArrayExtra(NfcAdapter.EXTRA_ID)
             ?.joinToString("") { "%02X".format(it) }
@@ -75,7 +77,18 @@ class MainActivity : FlutterActivity() {
         return mapOf("token" to token, "uid" to uid)
     }
 
+    /** Token from a card link record (https://api.qazan.app/t/<token>). */
+    private fun linkToken(record: NdefRecord): String? {
+        val uri = record.toUri() ?: return null
+        if (uri.scheme != "https" || uri.host != LINK_HOST) return null
+        val path = uri.path ?: return null
+        if (!path.startsWith(LINK_PATH)) return null
+        return path.removePrefix(LINK_PATH).trim().takeIf { it.isNotEmpty() && !it.contains('/') }
+    }
+
     private companion object {
         const val TAG_TYPE = "qazan.az:tag"
+        const val LINK_HOST = "api.qazan.app"
+        const val LINK_PATH = "/t/"
     }
 }

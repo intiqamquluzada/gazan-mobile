@@ -81,7 +81,16 @@ class AuthController extends StateNotifier<AuthState> {
           (refresh != null && refresh.isNotEmpty);
       if (!hasAnyToken) return;
 
-      state = state.copyWith(isLoading: true);
+      // Show the last known profile right away: a cold start (e.g. a card
+      // tap that launched the app) must not flash the sign-in screen while
+      // /users/me is still on its way. The network answer below replaces it.
+      final AppUser? known = await _cachedUser();
+      if (known != null) {
+        state = AuthState(user: known);
+        if (!_restoreCompleter.isCompleted) _restoreCompleter.complete();
+      } else {
+        state = state.copyWith(isLoading: true);
+      }
       try {
         final AppUser user = await _remote.me();
         state = AuthState(user: user);

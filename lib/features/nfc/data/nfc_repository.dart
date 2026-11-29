@@ -125,8 +125,10 @@ class NfcRepository {
     double? latitude,
     double? longitude,
     String? clientTapId,
+    bool viaLink = false,
   }) async {
     final Map<String, dynamic> body = <String, dynamic>{
+      if (viaLink) 'source': 'LINK',
       'token': token,
       'tagUid': tagUid,
       'deviceId': deviceId,

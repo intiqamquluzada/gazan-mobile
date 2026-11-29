@@ -17,6 +17,8 @@
 		<string>201188254579-tvg2reerpoegenqdkl3om48qf1e8hure.apps.googleusercontent.com</string>
 		<key>CADisableMinimumFrameDurationOnPhone</key>
 		<true/>
+		<key>FlutterDeepLinkingEnabled</key>
+		<true/>
 		<key>NFCReaderUsageDescription</key>
 		<string>Qazan, mekânın sadakat kartını okuyarak damga, coin ve hediye eklemek ve kasada hediyeni kullanmak için NFC kullanır.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
