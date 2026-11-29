@@ -11,7 +11,7 @@ extension AvatarStrings on S {
       _a('avatarUploadSub', 'Qalereyadan şəkil seç');
   String get avatarRemove => _a('avatarRemove', 'Şəkli sil');
   String get avatarRemoveSub =>
-      _a('avatarRemoveSub', 'Baş hərflər göstəriləcək');
+      _a('avatarRemoveSub', 'Adının baş hərfləri göstəriləcək');
   String get avatarUpdated => _a('avatarUpdated', 'Profil şəkli yeniləndi');
   String get avatarRemoved => _a('avatarRemoved', 'Profil şəkli silindi');
   String get avatarFailed =>

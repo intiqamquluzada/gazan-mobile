@@ -9,25 +9,33 @@ import '../../../core/platform/app_variant.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
 import '../../nfc/data/nfc_admin_repository.dart';
-import 'nfc_assign_sheet.dart';
+import '../../nfc/presentation/cards/nfc_card_setup_sheet.dart';
+import '../../nfc/presentation/cards/nfc_card_strings.dart';
+import '../../nfc/presentation/cards/nfc_card_ui.dart';
 
-/// Business → "NFC kartlar": the venue's own cards (block a lost one, tune
-/// points per tap / cooldown / daily cap) and the tap log.
+/// The card the owner scanned last, outlined in the list.
+final StateProvider<String?> _scannedCardProvider =
+    StateProvider<String?>((Ref ref) => null);
+
+/// Business → "NFC kartlar". Every card is one of two things — it *earns*
+/// (stamp / coins) or it *spends* (opens the customer's gifts on the till) —
+/// and has a place ("Kassa 1"). The list is grouped that way; scanning a
+/// card shows which one it is and opens its settings.
 class BusinessNfcScreen extends ConsumerWidget {
   const BusinessNfcScreen({super.key});
 
-  /// Read a physical card on the phone, then decide what it does.
   Future<void> _scan(BuildContext context, WidgetRef ref) async {
     final S s = ref.read(sProvider);
     final ProviderContainer container =
         ProviderScope.containerOf(context, listen: false);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-    messenger.showSnackBar(SnackBar(content: Text(s.nfcHoldCard)));
+    messenger.showSnackBar(SnackBar(content: Text(s.cScanHint)));
     try {
-      final NfcRead? read = await readOneNfcTag(alertMessage: s.nfcHoldCard);
+      final NfcRead? read = await readOneNfcTag(alertMessage: s.cScanHint);
       messenger.hideCurrentSnackBar();
       if (read == null) return;
       final String? token = read.token;
@@ -38,8 +46,9 @@ class BusinessNfcScreen extends ConsumerWidget {
       final NfcCard card = await container
           .read(nfcAdminRepositoryProvider)
           .identify(token: token, tagUid: read.uid.isEmpty ? null : read.uid);
+      container.read(_scannedCardProvider.notifier).state = card.id;
       container.invalidate(myNfcCardsProvider);
-      if (context.mounted) await showNfcAssignSheet(context, card);
+      if (context.mounted) await showNfcCardSetup(context, card);
     } on ApiException catch (e) {
       messenger.showSnackBar(SnackBar(content: Text(e.message)));
     } catch (_) {
@@ -65,8 +74,8 @@ class BusinessNfcScreen extends ConsumerWidget {
         floatingActionButton: PlatformCaps.hasNfc
             ? FloatingActionButton.extended(
                 onPressed: () => _scan(context, ref),
-                icon: const Icon(Icons.nfc_rounded),
-                label: Text(s.nfcScanCard),
+                icon: const Icon(Icons.contactless_rounded),
+                label: Text(s.cScanCard),
               )
             : null,
         body: const TabBarView(
@@ -80,171 +89,125 @@ class BusinessNfcScreen extends ConsumerWidget {
 class _CardsTab extends ConsumerWidget {
   const _CardsTab();
 
+  Future<void> _toggle(BuildContext context, WidgetRef ref, NfcCard card) async {
+    final S s = ref.read(sProvider);
+    final ProviderContainer container =
+        ProviderScope.containerOf(context, listen: false);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    if (card.isActive) {
+      final bool ok = await showConfirmSheet(
+        context,
+        title: s.cBlockTitle,
+        body: s.cBlockBody,
+        confirmLabel: s.nfcBlock,
+        cancelLabel: s.cancel,
+        icon: Icons.block_rounded,
+      );
+      if (!ok) return;
+    }
+    try {
+      await container.read(nfcAdminRepositoryProvider).setStatus(
+            card.id,
+            card.isActive ? 'LOST' : 'ACTIVE',
+            asAdmin: false,
+          );
+      container.invalidate(myNfcCardsProvider);
+    } on ApiException catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text(e.message)));
+    } catch (e) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(errorText(s, e, fallback: s.failed))));
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final S s = ref.watch(sProvider);
     final AsyncValue<List<NfcCard>> cards = ref.watch(myNfcCardsProvider);
+    final Map<String, NfcCardActivity> activity = NfcCardActivity.fromTaps(
+        ref.watch(myNfcTapsProvider).valueOrNull ?? const <NfcTapLog>[]);
+    final String? scanned = ref.watch(_scannedCardProvider);
 
     return RefreshIndicator(
-      onRefresh: () async => ref.invalidate(myNfcCardsProvider),
+      onRefresh: () async {
+        ref
+          ..invalidate(myNfcCardsProvider)
+          ..invalidate(myNfcTapsProvider);
+      },
       child: cards.when(
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (Object e, _) => ListView(children: <Widget>[
-          ErrorState(error: e, onRetry: () => ref.invalidate(myNfcCardsProvider)),
+          ErrorState(
+              error: e, onRetry: () => ref.invalidate(myNfcCardsProvider)),
         ]),
         data: (List<NfcCard> list) {
-          if (list.isEmpty) {
-            return ListView(children: <Widget>[
-              EmptyState(
-                title: s.nfcCards,
-                subtitle: s.nfcNoCardsBusiness,
-                icon: Icons.nfc_rounded,
+          final List<NfcCard> unset = list
+              .where((NfcCard c) => c.purpose == NfcPurpose.unset)
+              .toList();
+          final List<NfcCard> earn =
+              list.where((NfcCard c) => c.purpose == NfcPurpose.earn).toList();
+          final List<NfcCard> spend = list
+              .where((NfcCard c) => c.purpose == NfcPurpose.spend)
+              .toList();
+
+          Widget tile(NfcCard c) => Padding(
+                padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                child: NfcCardTile(
+                  card: c,
+                  s: s,
+                  activity: activity[c.id],
+                  highlight: c.id == scanned,
+                  onSetUp: () => showNfcCardSetup(context, c),
+                  // Only the platform can lift a revoke.
+                  onToggle: c.status == 'REVOKED'
+                      ? null
+                      : () => _toggle(context, ref, c),
+                  footer: c.status == 'REVOKED'
+                      ? Text(s.pNfcRevokedContactAdmin,
+                          style: AppTextStyles.caption
+                              .copyWith(color: AppColors.dangerText))
+                      : null,
+                ),
+              );
+
+          return ListView(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 100),
+            children: <Widget>[
+              NfcHowItWorks(
+                s: s,
+                initiallyExpanded: list.isEmpty || unset.isNotEmpty,
               ),
-            ]);
-          }
-          return ListView.separated(
-            padding: const EdgeInsets.all(AppSpacing.xl),
-            itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, int i) => _CardTile(card: list[i]),
+              if (list.isEmpty)
+                EmptyState(
+                  title: s.cEmptyTitle,
+                  subtitle: s.cEmptyBody,
+                  icon: Icons.contactless_rounded,
+                ),
+              if (unset.isNotEmpty) ...<Widget>[
+                NfcSectionHeader(
+                    title: s.cUnsetTitle,
+                    count: unset.length,
+                    purpose: NfcPurpose.unset),
+                for (final NfcCard c in unset) tile(c),
+              ],
+              if (earn.isNotEmpty) ...<Widget>[
+                NfcSectionHeader(
+                    title: s.cEarnTitle,
+                    count: earn.length,
+                    purpose: NfcPurpose.earn),
+                for (final NfcCard c in earn) tile(c),
+              ],
+              if (spend.isNotEmpty) ...<Widget>[
+                NfcSectionHeader(
+                    title: s.cSpendTitle,
+                    count: spend.length,
+                    purpose: NfcPurpose.spend),
+                for (final NfcCard c in spend) tile(c),
+              ],
+            ],
           );
         },
-      ),
-    );
-  }
-}
-
-class _CardTile extends ConsumerWidget {
-  const _CardTile({required this.card});
-
-  final NfcCard card;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final S s = ref.watch(sProvider);
-    final AppPalette p = context.palette;
-    final bool active = card.isActive;
-
-    Future<void> toggle() async {
-      final ProviderContainer container =
-          ProviderScope.containerOf(context, listen: false);
-      final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
-      try {
-        await container.read(nfcAdminRepositoryProvider).setStatus(
-              card.id,
-              active ? 'LOST' : 'ACTIVE',
-              asAdmin: false,
-            );
-        container.invalidate(myNfcCardsProvider);
-      } on ApiException catch (e) {
-        messenger.showSnackBar(SnackBar(content: Text(e.message)));
-      } catch (e) {
-        messenger.showSnackBar(SnackBar(content: Text(errorText(s, e, fallback: s.failed))));
-      }
-    }
-
-    // Only the platform can lift a revoke, so the owner gets no toggle.
-    final bool revoked = card.status == 'REVOKED';
-
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-            color: active ? p.border : AppColors.danger.withValues(alpha: 0.4)),
-        boxShadow: AppShadows.sm,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
-            children: <Widget>[
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                  color: card.isStamp
-                      ? AppColors.caramelSoft
-                      : AppColors.rewardSoft,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  card.isStamp ? Icons.approval_rounded : Icons.toll_rounded,
-                  color: card.isStamp ? AppColors.action : AppColors.onReward,
-                ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    Text(card.label ?? nfcKindLabel(s, card.kind),
-                        style: AppTextStyles.h3),
-                    Text(
-                      card.describe(s),
-                      style: AppTextStyles.bodySm
-                          .copyWith(color: p.textSecondary),
-                    ),
-                  ],
-                ),
-              ),
-              if (!active)
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: p.dangerSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(nfcStatusLabel(s, card.status),
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.dangerText)),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: <Widget>[
-              _Chip(label: '${s.nfcCooldown}: ${card.cooldownSec}'),
-              _Chip(label: '${s.nfcDailyCap}: ${card.dailyCapPerUser}'),
-              if (!card.isWritten) _Chip(label: s.nfcNotWritten, danger: true),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              TextButton.icon(
-                onPressed: () => showNfcAssignSheet(context, card),
-                icon: const Icon(Icons.tune_rounded, size: 18),
-                label: Text(s.nfcAssignAction),
-              ),
-              const Spacer(),
-              if (revoked)
-                Flexible(
-                  child: Text(s.pNfcRevokedContactAdmin,
-                      textAlign: TextAlign.end,
-                      style: AppTextStyles.caption
-                          .copyWith(color: AppColors.dangerText)),
-                )
-              else
-              TextButton.icon(
-                onPressed: toggle,
-                icon: Icon(
-                    active ? Icons.block_rounded : Icons.lock_open_rounded,
-                    size: 18,
-                    color: active ? AppColors.dangerText : AppColors.successText),
-                label: Text(active ? s.nfcBlock : s.nfcUnblock,
-                    style: TextStyle(
-                        color: active
-                            ? AppColors.dangerText
-                            : AppColors.successText)),
-              ),
-            ],
-          ),
-        ],
       ),
     );
   }
@@ -257,23 +220,30 @@ class _TapsTab extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final S s = ref.watch(sProvider);
     final AsyncValue<List<NfcTapLog>> taps = ref.watch(myNfcTapsProvider);
+    final Map<String, NfcCard> byId = <String, NfcCard>{
+      for (final NfcCard c
+          in ref.watch(myNfcCardsProvider).valueOrNull ?? const <NfcCard>[])
+        c.id: c,
+    };
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(myNfcTapsProvider),
       child: taps.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object e, _) => ListView(
-            children: <Widget>[ErrorState(error: e, onRetry: () => ref.invalidate(myNfcTapsProvider))]),
+        error: (Object e, _) => ListView(children: <Widget>[
+          ErrorState(error: e, onRetry: () => ref.invalidate(myNfcTapsProvider)),
+        ]),
         data: (List<NfcTapLog> list) {
           if (list.isEmpty) {
             return ListView(children: <Widget>[
-              EmptyState(title: s.nfcTapLog, icon: Icons.nfc_rounded),
+              EmptyState(title: s.nfcTapLog, icon: Icons.contactless_rounded),
             ]);
           }
           return ListView.separated(
             padding: const EdgeInsets.all(AppSpacing.xl),
             itemCount: list.length,
             separatorBuilder: (_, __) => const Divider(height: AppSpacing.lg),
-            itemBuilder: (_, int i) => _TapRow(tap: list[i]),
+            itemBuilder: (_, int i) =>
+                NfcTapRow(tap: list[i], card: byId[list[i].tagId], s: s),
           );
         },
       ),
@@ -281,20 +251,30 @@ class _TapsTab extends ConsumerWidget {
   }
 }
 
-class _TapRow extends ConsumerWidget {
-  const _TapRow({required this.tap});
+/// One tap: what happened, on which card, when.
+class NfcTapRow extends StatelessWidget {
+  const NfcTapRow({super.key, required this.tap, required this.s, this.card});
 
   final NfcTapLog tap;
+  final NfcCard? card;
+  final S s;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final S s = ref.watch(sProvider);
+  Widget build(BuildContext context) {
     final AppPalette p = context.palette;
-    final String when = tap.createdAt == null
+    final DateTime? at = tap.createdAt;
+    final String when = at == null
         ? ''
-        : '${tap.createdAt!.hour.toString().padLeft(2, '0')}:'
-            '${tap.createdAt!.minute.toString().padLeft(2, '0')} · '
-            '${tap.createdAt!.day}.${tap.createdAt!.month}';
+        : '${at.hour.toString().padLeft(2, '0')}:'
+            '${at.minute.toString().padLeft(2, '0')} · ${at.day}.${at.month}';
+    final String place = card?.title(s) ?? '';
+    final String what = !tap.accepted
+        ? nfcResultLabel(s, tap.result)
+        : tap.stampsDelta > 0
+            ? '+${tap.stampsDelta} ${s.stampWord}'
+            : tap.pointsDelta > 0
+                ? '+${tap.pointsDelta} ${s.coinLabel}'
+                : s.cTapSpend;
     return Row(
       children: <Widget>[
         Icon(
@@ -307,22 +287,13 @@ class _TapRow extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
+              Text(what,
+                  style: AppTextStyles.body
+                      .copyWith(fontWeight: FontWeight.w600)),
               Text(
-                !tap.accepted
-                    ? nfcResultLabel(s, tap.result)
-                    : tap.stampsDelta > 0
-                        ? '+${tap.stampsDelta} ${s.stampWord}'
-                        : tap.pointsDelta > 0
-                            ? '+${tap.pointsDelta} ${s.coinLabel}'
-                            // A spend-card tap credits nothing; it opened
-                            // the cashier window.
-                            : nfcKindLabel(s, 'SPEND'),
-                style: AppTextStyles.body
-                    .copyWith(fontWeight: FontWeight.w600),
+                <String>[if (place.isNotEmpty) place, when].join(' · '),
+                style: AppTextStyles.caption.copyWith(color: p.textTertiary),
               ),
-              Text(when,
-                  style:
-                      AppTextStyles.caption.copyWith(color: p.textTertiary)),
             ],
           ),
         ),
@@ -330,28 +301,6 @@ class _TapRow extends ConsumerWidget {
           Icon(Icons.warning_amber_rounded,
               size: 18, color: AppColors.catCoffee),
       ],
-    );
-  }
-}
-
-class _Chip extends StatelessWidget {
-  const _Chip({required this.label, this.danger = false});
-
-  final String label;
-  final bool danger;
-
-  @override
-  Widget build(BuildContext context) {
-    final AppPalette p = context.palette;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-      decoration: BoxDecoration(
-        color: danger ? p.dangerSoft : p.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.full),
-      ),
-      child: Text(label,
-          style: AppTextStyles.caption.copyWith(
-              color: danger ? AppColors.dangerText : p.textSecondary)),
     );
   }
 }

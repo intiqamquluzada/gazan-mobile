@@ -38,10 +38,22 @@ final FutureProvider<({double lat, double lng})?> deviceLocationProvider =
 /// never holds the tap up: a fix that takes too long falls back to a recent
 /// last-known position, and otherwise to null (the server then limits the
 /// card to one tap a day instead of rejecting it).
-Future<({double lat, double lng})?> quickFreshLocation() async {
+Future<({double lat, double lng})?> quickFreshLocation({
+  bool askPermission = false,
+}) async {
   if (!PlatformCaps.hasLocation) return null;
+  if (askPermission) {
+    try {
+      if (await Geolocator.checkPermission() == LocationPermission.denied) {
+        await Geolocator.requestPermission();
+      }
+    } catch (_) {
+      // No permission UI available — continue without a fix.
+    }
+  }
   try {
-    return await _freshFix().timeout(const Duration(seconds: 4));
+    return await _freshFix()
+        .timeout(Duration(seconds: askPermission ? 8 : 4));
   } catch (_) {
     return null;
   }

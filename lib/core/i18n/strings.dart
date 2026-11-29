@@ -32,9 +32,9 @@ class S {
   String get whoAreYouSub => _('whoAreYouSub',
       'Hesab yaratmaq üçün rolunu seç. İstənilən vaxt dəyişə bilərsən.');
   String get iAmCustomer => _('iAmCustomer', 'Mən müştəriyəm');
-  String get iAmBusiness => _('iAmBusiness', 'Mən biznesəm');
+  String get iAmBusiness => _('iAmBusiness', 'Mən biznes sahibiyəm');
   String get customerHint =>
-      _('customerHint', 'Sevimli yerlərimdən bonus toplamaq');
+      _('customerHint', 'Sevimli məkanlarımdan bonus toplamaq');
   String get businessHint =>
       _('businessHint', 'Müştərilərimi izləmək və sadiqlik proqramı yaratmaq');
   String get login => _('login', 'Daxil ol');
@@ -46,12 +46,12 @@ class S {
   String get forgotPassword => _('forgotPassword', 'Şifrəni unutmusan?');
   String get noAccount => _('noAccount', 'Hesabın yoxdur?');
   String get haveAccount => _('haveAccount', 'Hesabın var?');
-  String get welcome => _('welcome', 'Xoş gəlmisiniz');
+  String get welcome => _('welcome', 'Xoş gəldin');
   String get createAccount => _('createAccount', 'Hesab yarat');
 
   // ── Customer tabs ────────────────────────────────────────────────
   String get tabHome => _('tabHome', 'Kəşf et');
-  String get tabCompanies => _('tabCompanies', 'Kompaniyalar');
+  String get tabCompanies => _('tabCompanies', 'Məkanlar');
   String get tabCards => _('tabCards', 'Kartlarım');
   String get tabProfile => _('tabProfile', 'Profil');
   String get tabRewards => _('tabRewards', 'Hədiyyələrim');
@@ -66,7 +66,7 @@ class S {
   // ── Admin tabs ───────────────────────────────────────────────────
   String get tabPanel => _('tabPanel', 'Panel');
   String get tabUsers => _('tabUsers', 'İstifadəçilər');
-  String get tabBusinesses => _('tabBusinesses', 'Biznes');
+  String get tabBusinesses => _('tabBusinesses', 'Bizneslər');
   String get tabCoins => _('tabCoins', 'Coin');
   String get tabNotify => _('tabNotify', 'Bildiriş');
 
@@ -86,7 +86,7 @@ class S {
   String get profile => _('profile', 'Profil');
   String get account => _('account', 'Hesab');
   String get help => _('help', 'Yardım');
-  String get editProfile => _('editProfile', 'Profili düzəliş et');
+  String get editProfile => _('editProfile', 'Profilə düzəliş et');
   String get security => _('security', 'Təhlükəsizlik');
   String get language => _('language', 'Dil');
   String get appearance => _('appearance', 'Görünüş');
@@ -99,14 +99,14 @@ class S {
   String get aboutApp => _('aboutApp', 'Tətbiq haqqında');
   String get deleteAccount => _('deleteAccount', 'Hesabı sil');
   String get activeCard => _('activeCard', 'Aktiv kart');
-  String get rewardsEarned => _('rewardsEarned', 'Qazanılan mükafat');
+  String get rewardsEarned => _('rewardsEarned', 'Qazanılan hədiyyə');
 
   // ── Business ─────────────────────────────────────────────────────
   String get hello => _('hello', 'Salam,');
   String get activeCustomers => _('activeCustomers', 'Aktiv müştəri');
   String get stampsToday => _('stampsToday', 'Bu gün möhür');
-  String get rewardsWeek => _('rewardsWeek', 'Həftədə mükafat');
-  String get returnRate => _('returnRate', 'Geri qayıdış');
+  String get rewardsWeek => _('rewardsWeek', 'Bu həftə hədiyyə');
+  String get returnRate => _('returnRate', 'Qayıdış faizi');
   String get recentCustomers => _('recentCustomers', 'Son müştərilər');
   String get scanCustomerQr =>
       _('scanCustomerQr', 'Müştərinin QR kodunu skan et');
@@ -127,7 +127,7 @@ class S {
   String get stampPrograms => _('stampPrograms', 'Möhür proqramları');
   String get newProgram => _('newProgram', 'Yeni proqram');
   String get noProgramsYet => _('noProgramsYet', 'Hələ proqram yoxdur');
-  String get rewardCatalog => _('rewardCatalog', 'Mükafat kataloqu');
+  String get rewardCatalog => _('rewardCatalog', 'Hədiyyə kataloqu');
   String get add => _('add', 'Əlavə et');
   String get delete => _('delete', 'Sil');
 
@@ -143,11 +143,11 @@ class S {
   String get failed => _('failed', 'Alınmadı');
   String get cardAddedSuffix => _('cardAddedSuffix', 'kartı əlavə olundu');
   String get purchasedSeeGifts =>
-      _('purchasedSeeGifts', 'alındı — Hədiyyələrim-də gör');
+      _('purchasedSeeGifts', 'alındı — "Hədiyyələrim" bölməsində bax');
   String get shareOnMap => _('shareOnMap', 'Xəritədə');
   String get shareDiscover => _('shareDiscover', 'Qazan tətbiqində kəşf et');
   String get enter => _('enter', 'Daxil et');
-  String get done => _('done', 'Hazırdır');
+  String get done => _('done', 'Hazır');
 
   // ── Edit profile sheet ───────────────────────────────────────────
   String get profileUpdated => _('profileUpdated', 'Profil yeniləndi');
@@ -164,42 +164,42 @@ class S {
   String get newPassword => _('newPassword', 'Yeni şifrə');
   String get repeatNewPassword =>
       _('repeatNewPassword', 'Yeni şifrəni təkrarla');
-  String get min8Chars => _('min8Chars', '8+ simvol olsun');
+  String get min8Chars => _('min8Chars', 'Ən azı 8 simvol');
   String get passwordsDontMatch =>
       _('passwordsDontMatch', 'Şifrələr uyğun gəlmir');
 
   // ── Notifications sheet ──────────────────────────────────────────
   String get notifWhichEvents =>
       _('notifWhichEvents', 'Hansı hadisələrdən xəbərdar olmaq istəyirsən?');
-  String get notifNewReward => _('notifNewReward', 'Yeni mükafat');
+  String get notifNewReward => _('notifNewReward', 'Yeni hədiyyə');
   String get notifNewRewardSub =>
-      _('notifNewRewardSub', 'Bir kart tamamlananda dərhal məlumat ver');
+      _('notifNewRewardSub', 'Kart tamamlananda dərhal xəbər ver');
   String get notifNearby => _('notifNearby', 'Yaxınlıqdakı təkliflər');
   String get notifNearbySub =>
-      _('notifNearbySub', 'Sənin yerlərində yeni promo başlayanda xəbərdar et');
+      _('notifNearbySub', 'Sevdiyin məkanlarda yeni kampaniya başlayanda xəbər ver');
   String get notifWeekly => _('notifWeekly', 'Həftəlik xülasə');
   String get notifWeeklySub =>
-      _('notifWeeklySub', 'Hər bazar nə qədər qazandığını göndər');
+      _('notifWeeklySub', 'Hər bazar günü nə qədər qazandığını göndər');
   String get notifMarketing => _('notifMarketing', 'Marketinq və promosiyalar');
   String get notifMarketingSub =>
-      _('notifMarketingSub', 'Yeni biznes və xüsusi kampaniyalar');
+      _('notifMarketingSub', 'Yeni məkanlar və xüsusi kampaniyalar');
 
   // ── Help / FAQ sheet ─────────────────────────────────────────────
   String get faqQ1 => _('faqQ1', 'Möhürü necə qazanıram?');
   String get faqA1 => _('faqA1',
       'Alış-veriş edəndə kassir məkanın kartını telefonuna toxundurur — möhür dərhal əlavə olunur.');
-  String get faqQ2 => _('faqQ2', 'Mükafatı necə alıram?');
+  String get faqQ2 => _('faqQ2', 'Hədiyyəni necə alıram?');
   String get faqA2 => _('faqA2',
       'Kart tam dolanda "Kartlarım" bölməsində bildiriş görəcəksən. Növbəti ziyarətdə hədiyyəni kassada təhvil al.');
   String get faqQ3 => _('faqQ3', 'Birdən çox kartım ola bilərmi?');
   String get faqA3 => _('faqA3',
-      'Bəli! Hər obyektin öz kartı var. Bir obyektin müxtəlif proqramları üçün də ayrı kartlar yığa bilərsən.');
+      'Bəli! Hər məkanın öz kartı var. Bir məkanın müxtəlif proqramları üçün də ayrı kartlar yığa bilərsən.');
   String get faqQ4 => _('faqQ4', 'Müştəri məlumatlarım kimə görünür?');
   String get faqA4 => _('faqA4',
-      'Yalnız sənin kart açdığın obyektlər səni görür — və yalnız sənin onlardakı möhür və ziyarət sayını.');
-  String get faqQ5 => _('faqQ5', 'Mükafatın vaxtı bitirmi?');
+      'Səni yalnız kart açdığın məkanlar görür — həm də yalnız həmin məkandakı möhür və ziyarət sayını.');
+  String get faqQ5 => _('faqQ5', 'Hədiyyənin vaxtı bitirmi?');
   String get faqA5 => _('faqA5',
-      'Bir qisim proqramların bitmə tarixi olur. Detalı kartın açılan səhifəsində görə bilərsən.');
+      'Bəzi proqramların bitmə tarixi olur. Ətraflı məlumatı kartın səhifəsində görə bilərsən.');
   String get faqQ6 => _('faqQ6', 'Telefonumu dəyişsəm kartlarım itəcəkmi?');
   String get faqA6 => _('faqA6',
       'Yox. Hesabına yenidən daxil olduqda bütün kartların və möhür tarixçən bərpa olunacaq.');
@@ -211,11 +211,11 @@ class S {
   String get themeDark => _('themeDark', 'Tünd');
   String get themeDarkSub => _('themeDarkSub', 'Həmişə tünd tema istifadə et');
   String get themeSystem => _('themeSystem', 'Sistem');
-  String get themeSystemSub => _('themeSystemSub', 'Cihaz parametrini izlə');
+  String get themeSystemSub => _('themeSystemSub', 'Cihazın ayarlarına uyğunlaş');
 
   // ── Language sheet ───────────────────────────────────────────────
   String get languageNote => _(
-      'languageNote', 'Qeyd: lokalizasiya tezliklə bütün ekranlara yayılacaq.');
+      'languageNote', 'Qeyd: tərcümə tezliklə bütün ekranlarda olacaq.');
 
   // ── Business profile screen ──────────────────────────────────────
   String get businessProfileUpdated =>
@@ -224,13 +224,13 @@ class S {
   String get photosSaved => _('photosSaved', 'Şəkillər yadda saxlanıldı ✓');
   String get photoNotUploaded => _('photoNotUploaded', 'Şəkil yüklənmədi');
   String get logoUpdated => _('logoUpdated', 'Profil şəkli yeniləndi ✓');
-  String get logoNotUploaded => _('logoNotUploaded', 'Logo yüklənmədi');
+  String get logoNotUploaded => _('logoNotUploaded', 'Loqo yüklənmədi');
   String get signOutBusinessBody => _('signOutBusinessBody',
       'Biznes hesabından çıxacaqsan. Yenidən daxil olaraq qayıda bilərsən.');
   String get sectionProfilePhoto => _('sectionProfilePhoto', 'Profil şəkli');
   String get logoHint => _('logoHint',
-      'Müştəri ana səhifəsində bu şəkil görünür. Kvadrat / loqo şəkli yüklə.');
-  String get uploadLogo => _('uploadLogo', 'Logo yüklə');
+      'Bu şəkil müştərilərin ana səhifəsində görünür. Kvadrat loqo şəkli yüklə.');
+  String get uploadLogo => _('uploadLogo', 'Loqo yüklə');
   String get change => _('change', 'Dəyiş');
   String get sectionBasicInfo => _('sectionBasicInfo', 'Əsas məlumat');
   String get name => _('name', 'Ad');
@@ -292,12 +292,12 @@ class S {
       _('noPendingRewards', 'Gözləyən hədiyyə yoxdur');
   String get noPendingRewardsHint => _('noPendingRewardsHint',
       'Müştəri kartı tamamlayanda və ya coinlə hədiyyə alanda burada görünəcək.');
-  String get rewardHandOver => _('rewardHandOver', 'İstifadə olundu');
+  String get rewardHandOver => _('rewardHandOver', 'İstifadə olundu kimi qeyd et');
   String get rewardHandOverTitle =>
-      _('rewardHandOverTitle', 'Hədiyyə istifadə olundu kimi qeyd edilsin?');
+      _('rewardHandOverTitle', 'Hədiyyə istifadə olunmuş kimi qeyd edilsin?');
   String get nfcCardsTrailing => _('nfcCardsTrailing', 'Möhür və xal kartları');
   String get nfcNoCardsBusiness => _('nfcNoCardsBusiness',
-      'Hələ kart verilməyib — admin ilə əlaqə saxlayın.');
+      'Hələ kart verilməyib — adminlə əlaqə saxlayın.');
   String get nfcNotWritten => _('nfcNotWritten', 'Karta yazılmayıb');
   String get nfcNotWritable => _('nfcNotWritable',
       'Bu etiketə yazmaq olmur (kilidlənib və ya uyğun deyil).');
@@ -309,7 +309,7 @@ class S {
       'Menyu əlavə et ki, müştərilər nə təklif etdiyini və qiymətləri görsün.');
   String get menuDeleteBody =>
       _('menuDeleteBody', 'Bu məhsul menyudan silinəcək.');
-  String get deleteReviewTitle => _('deleteReviewTitle', 'Rəyi sil?');
+  String get deleteReviewTitle => _('deleteReviewTitle', 'Rəy silinsin?');
   String get lowRatingsOnly => _('lowRatingsOnly', '1–2 ulduz');
   String get myBusinessSection => _('myBusinessSection', 'Biznesim');
   String get menuOwnerTrailing =>
@@ -327,22 +327,22 @@ class S {
       'Kartını tamamladın. Hədiyyəni kassada təhvil al.');
   String get useReward => _('useReward', 'İstifadə et');
   String moreCampaigns(int n) =>
-      _('moreCampaigns', '+{n} kampaniya daha').replaceAll('{n}', '$n');
+      _('moreCampaigns', 'Daha +{n} kampaniya').replaceAll('{n}', '$n');
   String moreCampaignsShort(int n) =>
       _('moreCampaignsShort', '+{n} kampaniya').replaceAll('{n}', '$n');
   String get instagramHint => _('instagramHint', '@hesab');
-  String get sectionLocationMap => _('sectionLocationMap', 'Yer (xəritə)');
+  String get sectionLocationMap => _('sectionLocationMap', 'Xəritədə yer');
   String get pickOnMap => _('pickOnMap', 'Xəritədən seç');
   String get latitude => _('latitude', 'Enlik (lat)');
   String get longitude => _('longitude', 'Uzunluq (lng)');
   String get sectionAmenities => _('sectionAmenities', 'İmkanlar');
   String get amWifi => _('amWifi', 'Wifi');
-  String get amWorkspace => _('amWorkspace', 'Çalışma');
-  String get amMeeting => _('amMeeting', 'Toplantı');
-  String get amGarden => _('amGarden', 'Bağça');
-  String get amParking => _('amParking', 'Avtopark');
+  String get amWorkspace => _('amWorkspace', 'İş yeri');
+  String get amMeeting => _('amMeeting', 'Görüş otağı');
+  String get amGarden => _('amGarden', 'Bağ');
+  String get amParking => _('amParking', 'Parkinq');
   String get amVegan => _('amVegan', 'Vegan');
-  String get amPet => _('amPet', 'Pet');
+  String get amPet => _('amPet', 'Ev heyvanı');
   String get sectionPhotoMenu => _('sectionPhotoMenu', 'Foto & menyu');
   String get businessPhotosHint => _('businessPhotosHint',
       'Biznes şəkilləri — telefon/kompüterindən yüklə (profil və axtarış səhifəsində görünür).');
@@ -353,7 +353,7 @@ class S {
   String get coinRate => _('coinRate', 'Coin dərəcəsi (1 ₼ üçün neçə coin)');
   String get coinRateHint => _('coinRateHint', 'məs. 0.1  → 1000 ₼ = 100 coin');
   String get coinRateNote => _('coinRateNote',
-      'Kassir skan edəndə çek məbləğini yazır — coin avtomatik hesablanır. Mükafat kataloqu isə "Proqramlar" bölməsindədir.');
+      'Kassir skan edəndə çek məbləğini yazır — coin avtomatik hesablanır. Hədiyyə kataloqu isə "Proqramlar" bölməsindədir.');
   String get translationsOptional =>
       _('translationsOptional', 'Tərcümələr (ixtiyari)');
   String get translationsHint => _('translationsHint',
@@ -387,7 +387,7 @@ class S {
   String get menus => _('menus', 'Menyular');
   String get adminUser => _('adminUser', 'İstifadəçi');
   String get adminBusiness => _('adminBusiness', 'Biznes');
-  String get loyaltyCard => _('loyaltyCard', 'Loyallıq kartı');
+  String get loyaltyCard => _('loyaltyCard', 'Sadiqlik kartı');
   String get coinTransaction => _('coinTransaction', 'Coin əməliyyatı');
   String get coinCirculation => _('coinCirculation', 'Coin dövriyyəsi');
   String get currentBalanceCoin =>
@@ -447,12 +447,12 @@ class S {
   String get loginBusinessSub =>
       _('loginBusinessSub', 'Biznes hesabına daxil ol və müştərilərini izlə.');
   String get loginCustomerSub =>
-      _('loginCustomerSub', 'Hesabına daxil ol və sevimli yerlərindən qazan.');
+      _('loginCustomerSub', 'Hesabına daxil ol və sevimli məkanlarından qazan.');
   String get loginFailed => _('loginFailed', 'Daxil olmaq alınmadı');
   String get roleMismatchBusiness => _('roleMismatchBusiness',
       'Bu giriş biznes hesabları üçündür. Müştəri hesabı ilə "Mən müştəriyəm" bölməsindən daxil ol.');
   String get roleMismatchCustomer => _('roleMismatchCustomer',
-      'Bu giriş müştəri hesabları üçündür. Biznes hesabı ilə "Mən biznesəm" bölməsindən daxil ol.');
+      'Bu giriş müştəri hesabları üçündür. Biznes hesabı ilə "Mən biznes sahibiyəm" bölməsindən daxil ol.');
   String get passwordShort => _('passwordShort', 'Şifrə qısadır');
   String get resetPassword => _('resetPassword', 'Şifrəni sıfırla');
   String get resetPasswordEmailPrompt => _('resetPasswordEmailPrompt',
@@ -478,7 +478,7 @@ class S {
   // ── Favorites ────────────────────────────────────────────────────
   String get noFavoritesYet => _('noFavoritesYet', 'Hələ sevimli yoxdur');
   String get noFavoritesHint => _('noFavoritesHint',
-      'Bəyəndiyin biznesin profilində ürək işarəsinə toxun — burada toplansın.');
+      'Bəyəndiyin məkanın səhifəsində ürək işarəsinə toxun — burada toplansın.');
 
   // ── Map picker ───────────────────────────────────────────────────
   String get pickLocationTitle => _('pickLocationTitle', 'Yeri seç');
@@ -488,7 +488,7 @@ class S {
       _('confirmThisLocation', 'Bu yeri təsdiqlə');
 
   // ── Business account ─────────────────────────────────────────────
-  String get passwordLabel => _('passwordLabel', 'Parol');
+  String get passwordLabel => _('passwordLabel', 'Şifrə');
   String get businessFallback => _('businessFallback', 'Biznes');
 
   // ── Customers list / detail ──────────────────────────────────────
@@ -499,30 +499,30 @@ class S {
   String get rewardWord => _('rewardWord', 'hədiyyə');
   String get customerTitle => _('customerTitle', 'Müştəri');
   String get recentPurchases => _('recentPurchases', 'Son alış-verişlər');
-  String get noActivityYet => _('noActivityYet', 'Hələ hərəkət yoxdur');
+  String get noActivityYet => _('noActivityYet', 'Hələ fəaliyyət yoxdur');
   String get activityWillShow =>
       _('activityWillShow', 'Möhür vurulan kimi burada görünəcək.');
   String get callAction => _('callAction', 'Zəng et');
-  String get memberSinceLabel => _('memberSinceLabel', 'Müştəri');
-  String get totalStampsLabel => _('totalStampsLabel', 'Cəm möhür');
+  String get memberSinceLabel => _('memberSinceLabel', 'Qoşulub');
+  String get totalStampsLabel => _('totalStampsLabel', 'Ümumi möhür');
   String get earnedRewards => _('earnedRewards', 'Qazanılmış');
-  String get readyReward => _('readyReward', 'Hazır mükafat');
+  String get readyReward => _('readyReward', 'Hazır hədiyyə');
   String get visitWord => _('visitWord', 'Ziyarət');
   String get readyWord => _('readyWord', 'hazır');
-  String get rewardGained => _('rewardGained', 'Mükafat qazandı');
+  String get rewardGained => _('rewardGained', 'Hədiyyə qazandı');
   String get stampAdded => _('stampAdded', 'Möhür əlavə olundu');
 
   // ── Manage programs ──────────────────────────────────────────────
   String get noBusinessProfile =>
       _('noBusinessProfile', 'Biznes profili yoxdur');
   String get createFirstOffer =>
-      _('createFirstOffer', 'İlk təklifini yarat və müştəriləri qaytar.');
-  String get deleteProgramTitle => _('deleteProgramTitle', 'Proqramı silək?');
+      _('createFirstOffer', 'İlk təklifini yarat, müştərilər yenidən gəlsin.');
+  String get deleteProgramTitle => _('deleteProgramTitle', 'Proqram silinsin?');
   String get programCreated => _('programCreated', 'Proqram yaradıldı');
   String get programUpdated => _('programUpdated', 'Proqram yeniləndi');
   String get newLoyaltyProgram =>
       _('newLoyaltyProgram', 'Yeni sadiqlik proqramı');
-  String get editProgram => _('editProgram', 'Proqramı düzəliş et');
+  String get editProgram => _('editProgram', 'Proqrama düzəliş et');
   String get threeSimpleSteps => _('threeSimpleSteps',
       'Üç sadə addım — müştəri neçə möhürdən sonra nə qazanır.');
   String get whatCustomerEarns => _('whatCustomerEarns', 'Müştəri nə qazanır?');
@@ -552,7 +552,7 @@ class S {
       _('newProgramPlaceholder', 'Yeni proqram');
 
   // ── Reward catalog ───────────────────────────────────────────────
-  String get addReward => _('addReward', 'Mükafat əlavə et');
+  String get addReward => _('addReward', 'Hədiyyə əlavə et');
   String get rewardNameHint => _('rewardNameHint', 'Ad — məs. San Sebastian');
   String get descOptionalHint =>
       _('descOptionalHint', 'Açıqlama (istəyə bağlı)');
@@ -562,7 +562,7 @@ class S {
   String get coinGiftsSub => _(
       'coinGiftsSub', 'Coinlə alınan hədiyyələr (möhür proqramlarından ayrı).');
   String get noRewardsYetHint => _('noRewardsYetHint',
-      'Hələ mükafat yoxdur. "Əlavə et" ilə yarat — məs. 100 coin = 1 porsiya San Sebastian.');
+      'Hələ hədiyyə yoxdur. "Əlavə et" ilə yarat — məs. 100 coin = 1 porsiya San Sebastian.');
 
   // ── Admin users / businesses ─────────────────────────────────────
   String get usersTitle => _('usersTitle', 'İstifadəçilər');
@@ -620,17 +620,17 @@ class S {
   String get noAdsYet => _('noAdsYet', 'Hələ reklam yoxdur');
   String get createFirstBanner =>
       _('createFirstBanner', '"Yeni reklam" ilə ilk banneri yarat.');
-  String get deleteAdTitle => _('deleteAdTitle', 'Reklamı sil?');
+  String get deleteAdTitle => _('deleteAdTitle', 'Reklam silinsin?');
   String get willBeDeletedSuffix => _('willBeDeletedSuffix', 'silinəcək.');
   String get deleteFailed => _('deleteFailed', 'Silinmədi');
   String get activeWord => _('activeWord', 'Aktiv');
-  String get inactiveWord => _('inactiveWord', 'Deaktiv');
+  String get inactiveWord => _('inactiveWord', 'Qeyri-aktiv');
   String get tagAndTitleRequired =>
       _('tagAndTitleRequired', 'Etiket və başlıq mütləqdir');
-  String get editAd => _('editAd', 'Reklamı düzəliş et');
+  String get editAd => _('editAd', 'Reklama düzəliş et');
   String get tagLabel => _('tagLabel', 'Etiket');
   String get tagHint => _('tagHint', 'məs. YENİ, ENDİRİM');
-  String get subtitleLabel => _('subtitleLabel', 'Alt yazı');
+  String get subtitleLabel => _('subtitleLabel', 'Alt başlıq');
   String get emojiLabel => _('emojiLabel', 'Emoji');
   String get buttonTextLabel => _('buttonTextLabel', 'Düymə mətni');
   String get colorLabel => _('colorLabel', 'Rəng');
@@ -659,7 +659,7 @@ class S {
 
   // ── My cards ─────────────────────────────────────────────────────
   String get discoverCardHint => _('discoverCardHint',
-      'Kəşf et səhifəsindən sevimli yerini tap və kartını al.');
+      '"Kəşf et" səhifəsindən sevimli məkanını tap və kartını al.');
   String get coinBalanceNotLoaded =>
       _('coinBalanceNotLoaded', 'Coin balansı yüklənmədi');
   String get myCoinBalance => _('myCoinBalance', 'Coin balansım');
@@ -667,8 +667,8 @@ class S {
   // ── QR scanner ───────────────────────────────────────────────────
   String get myQrTitle => _('myQrTitle', 'QR kodum');
   String get showThisCodeHint => _('showThisCodeHint',
-      'Bu kodu obyektə göstər — möhürün avtomatik əlavə olunacaq.');
-  String get scanQr => _('scanQr', 'QR-i skan et');
+      'Bu kodu kassirə göstər — möhürün avtomatik əlavə olunacaq.');
+  String get scanQr => _('scanQr', 'QR kodu skan et');
   String get holdCustomerQr =>
       _('holdCustomerQr', 'Müştərinin QR kodunu çərçivəyə tut');
   String get autoDetected => _('autoDetected', 'Avtomatik tanınacaq');
@@ -678,14 +678,14 @@ class S {
   String get activeRewards => _('activeRewards', 'Aktiv hədiyyələr');
   String get giveStamp => _('giveStamp', 'Möhür ver');
   String get giveCoin => _('giveCoin', 'Coin ver');
-  String get stampRewardLabel => _('stampRewardLabel', 'Möhür mükafatı');
+  String get stampRewardLabel => _('stampRewardLabel', 'Möhür hədiyyəsi');
   String get useAction => _('useAction', 'İstifadə et');
   String get howManyCoinQ => _('howManyCoinQ', 'Neçə coin?');
   String get amountWord => _('amountWord', 'Məbləğ');
   String get giveAction => _('giveAction', 'Ver');
   String get stampWordShort => _('stampWordShort', 'möhür');
   String get rewardsWaitSuffix =>
-      _('rewardsWaitSuffix', 'mükafat səni gözləyir!');
+      _('rewardsWaitSuffix', 'hədiyyə səni gözləyir!');
   String get catCoffee => _('catCoffee', 'Kafe & Qəhvəxana');
   String get catCoffeeShort => _('catCoffeeShort', 'Kafe');
   String get catRestaurant => _('catRestaurant', 'Restoran');
@@ -706,18 +706,18 @@ class S {
   String get rewardPercentDiscount =>
       _('rewardPercentDiscount', 'Faiz endirim');
   String get rewardFixedDiscount => _('rewardFixedDiscount', 'Sabit endirim');
-  String get rewardCashback => _('rewardCashback', 'Cashback');
+  String get rewardCashback => _('rewardCashback', 'Keşbek');
   String get freeWord => _('freeWord', 'pulsuz');
   String get onWord => _('onWord', 'üzrə');
   String get discountWord => _('discountWord', 'endirim');
   String get productFallback => _('productFallback', 'məhsul');
-  String get onbTitle1 => _('onbTitle1', 'Sevdiyin yerlərdən qazan');
+  String get onbTitle1 => _('onbTitle1', 'Sevdiyin məkanlardan qazan');
   String get onbSub1 => _('onbSub1',
       'Kafeləri, restoranları, salonları kəşf et — hər ziyarət sənə bonus gətirsin.');
   String get onbTitle2 => _('onbTitle2', 'Kartı telefona toxundur');
   String get onbSub2 => _(
       'onbSub2', 'Kassir kartı telefonuna toxundurur — möhür və xal avtomatik yazılır.');
-  String get onbTitle3 => _('onbTitle3', 'Mükafatları topla');
+  String get onbTitle3 => _('onbTitle3', 'Hədiyyələri topla');
   String get onbSub3 => _('onbSub3',
       '6-cı qəhvə sənindir — sənin üçün hazırlanmış xüsusi təkliflərlə qazan.');
   String get getStarted => _('getStarted', 'Başlayaq');
@@ -738,7 +738,7 @@ class S {
       'Bu, hesabını həmişəlik silir. Profil məlumatların silinəcək və bu əməliyyat geri qaytarıla bilməz.\n\nQazandığın coinlər və kartlar da əlçatmaz olacaq.');
   String get accountDeleteFailed => _('accountDeleteFailed', 'Hesab silinmədi');
   String get phoneWord => _('phoneWord', 'Telefon');
-  String get whatsappSub => _('whatsappSub', 'Mesaj yaz — 5 dəqiqəyə cavab');
+  String get whatsappSub => _('whatsappSub', 'Mesaj yaz — 5 dəqiqə ərzində cavab');
   String get aboutBody => _('aboutBody',
       'Sadiqlik və müştəri izləmə platforması — kafelər, restoranlar, salonlar üçün.');
   String get allRightsReserved =>
@@ -751,7 +751,7 @@ class S {
   String get noActiveRewards =>
       _('noActiveRewards', 'Hələ aktiv hədiyyən yoxdur');
   String get noActiveRewardsSub => _('noActiveRewardsSub',
-      'İşlətmə səhifəsində coinlə hədiyyə al və ya möhür kartını tamamla.');
+      'Məkanın səhifəsində coinlə hədiyyə al və ya möhür kartını tamamla.');
   String get noUsageHistory =>
       _('noUsageHistory', 'Hələ istifadə tarixçəsi yoxdur');
   String get noUsageHistorySub => _('noUsageHistorySub',
@@ -778,11 +778,11 @@ class S {
   String get campaigns => _('campaigns', 'Kampaniyalar');
   String get noCampaignYet => _('noCampaignYet', 'Hələ kampaniya yoxdur');
   String get campaignComingSoon =>
-      _('campaignComingSoon', 'Bu obyekt tezliklə təklif əlavə edəcək.');
+      _('campaignComingSoon', 'Bu məkan tezliklə təklif əlavə edəcək.');
   String get joinCampaign => _('joinCampaign', 'Kampaniyaya qoşul');
   String get buyWithCoin => _('buyWithCoin', 'Coinlə al');
   String get buyWithCoinHint => _('buyWithCoinHint',
-      '"Al" toxun — coin çıxılır, hədiyyə Hədiyyələrim-ə əlavə olunur. Sonra kassada təhvil alırsan.');
+      '"Al" düyməsinə toxun — coin çıxılır, hədiyyə "Hədiyyələrim" bölməsinə əlavə olunur. Sonra kassada təhvil alırsan.');
   String get buyAction => _('buyAction', 'Al');
   String get insufficientWord => _('insufficientWord', 'Çatmır');
   String get mAway => _('mAway', 'm uzaqda');
@@ -791,11 +791,11 @@ class S {
 
   // ── Discover ─────────────────────────────────────────────────────
   String get helloName => _('helloName', 'Salam');
-  String get whereEarnToday => _('whereEarnToday', 'Bu gün hardan qazanaq?');
+  String get whereEarnToday => _('whereEarnToday', 'Bu gün haradan qazanaq?');
   String get friendFallback => _('friendFallback', 'Dost');
-  String get allPlaces => _('allPlaces', 'Bütün yerlər');
+  String get allPlaces => _('allPlaces', 'Bütün məkanlar');
   String get nothingFoundHint =>
-      _('nothingFoundHint', 'Filtri dəyişməyi və ya başqa söz axtarmağı sına.');
+      _('nothingFoundHint', 'Filtri dəyiş və ya başqa söz axtar.');
 
   // ── Location map ─────────────────────────────────────────────────
   String get directions => _('directions', 'Yol göstər');
@@ -2028,26 +2028,26 @@ class S {
       'whoAreYou': 'Kimsin?',
       'whoAreYouSub':
           'Hesap oluşturmak için rolünü seç. İstediğin zaman değiştirebilirsin.',
-      'iAmCustomer': 'Müşteriyim',
-      'iAmBusiness': 'İşletmeyim',
-      'customerHint': 'Sevdiğim yerlerden ödül topla',
-      'businessHint': 'Müşterileri takip et ve sadakat programı yürüt',
+      'iAmCustomer': 'Ben müşteriyim',
+      'iAmBusiness': 'Ben işletmeyim',
+      'customerHint': 'Sevdiğim yerlerden bonus toplamak',
+      'businessHint': 'Müşterilerimi takip etmek ve sadakat programı oluşturmak',
       'login': 'Giriş yap',
       'register': 'Kayıt ol',
       'email': 'E-posta',
       'password': 'Şifre',
       'fullName': 'Ad ve soyad',
       'phone': 'Telefon numarası',
-      'forgotPassword': 'Şifrenizi mi unuttunuz?',
-      'noAccount': 'Hesabınız yok mu?',
+      'forgotPassword': 'Şifreni mi unuttun?',
+      'noAccount': 'Hesabın yok mu?',
       'haveAccount': 'Hesabın var mı?',
-      'welcome': 'Hoş Geldiniz',
+      'welcome': 'Hoş geldin',
       'createAccount': 'Hesap oluştur',
       'tabHome': 'Keşfet',
-      'tabCompanies': 'Yerler',
+      'tabCompanies': 'Mekânlar',
       'tabCards': 'Kartlarım',
       'tabProfile': 'Profil',
-      'tabRewards': 'Hediyeler',
+      'tabRewards': 'Hediyelerim',
       'tabDashboard': 'Panel',
       'tabCustomers': 'Müşteriler',
       'tabScan': 'Tara',
@@ -2056,12 +2056,12 @@ class S {
       'tabPanel': 'Panel',
       'tabUsers': 'Kullanıcılar',
       'tabBusinesses': 'İşletmeler',
-      'tabCoins': 'Koin',
+      'tabCoins': 'Coin',
       'tabNotify': 'Bildirim',
       'save': 'Kaydet',
-      'cancel': 'İptal',
+      'cancel': 'Vazgeç',
       'close': 'Kapat',
-      'logout': 'Çıkış',
+      'logout': 'Çıkış yap',
       'stay': 'Kal',
       'all': 'Tümü',
       'seeAll': 'Tümünü gör',
@@ -2087,14 +2087,14 @@ class S {
       'rewardsEarned': 'Kazanılan ödül',
       'hello': 'Merhaba,',
       'activeCustomers': 'Aktif müşteri',
-      'stampsToday': 'Bugün damga',
+      'stampsToday': 'Bugünkü damgalar',
       'rewardsWeek': 'Haftalık ödül',
-      'returnRate': 'Geri dönüş',
+      'returnRate': 'Geri dönüş oranı',
       'recentCustomers': 'Son müşteriler',
-      'scanCustomerQr': "Müşterinin QR'ını tara",
+      'scanCustomerQr': 'Müşterinin QR kodunu tara',
       'noCustomersYet': 'Henüz müşteri yok',
       'myBusiness': 'İşletmem',
-      'writeNotification': 'Müşterilerine mesaj yaz',
+      'writeNotification': 'Müşterilerine bildirim gönder',
       'myCards': 'Kartlarım',
       'loyaltyCards': 'Sadakat kartları',
       'noCardsYet': 'Henüz kartın yok',
@@ -2114,10 +2114,10 @@ class S {
       'notLoaded': 'Yüklenemedi',
       'notFound': 'Bulunamadı',
       'loading': 'Yükleniyor...',
-      'loadMore': 'Daha fazla',
+      'loadMore': 'Daha fazla yükle',
       'failed': 'Başarısız',
       'cardAddedSuffix': 'kartı eklendi',
-      'purchasedSeeGifts': 'satın alındı — Hediyelerim\'de gör',
+      'purchasedSeeGifts': 'satın alındı — Hediyelerim bölümünde gör',
       'shareOnMap': 'Haritada',
       'shareDiscover': 'Qazan uygulamasında keşfet',
       'enter': 'Gir',
@@ -2132,32 +2132,32 @@ class S {
       'currentPassword': 'Mevcut şifre',
       'newPassword': 'Yeni şifre',
       'repeatNewPassword': 'Yeni şifreyi tekrarla',
-      'min8Chars': '8+ karakter olsun',
+      'min8Chars': 'En az 8 karakter olsun',
       'passwordsDontMatch': 'Şifreler uyuşmuyor',
       'notifWhichEvents': 'Hangi olaylardan haberdar olmak istersin?',
       'notifNewReward': 'Yeni ödül',
       'notifNewRewardSub': 'Bir kart tamamlanınca hemen bilgi ver',
       'notifNearby': 'Yakındaki teklifler',
-      'notifNearbySub': 'Mekanlarında yeni bir kampanya başlayınca haber ver',
+      'notifNearbySub': 'Mekânlarında yeni bir kampanya başlayınca haber ver',
       'notifWeekly': 'Haftalık özet',
       'notifWeeklySub': 'Her pazar ne kadar kazandığını gönder',
       'notifMarketing': 'Pazarlama ve kampanyalar',
       'notifMarketingSub': 'Yeni işletmeler ve özel kampanyalar',
-      'faqQ1': 'Damgayı nasıl kazanırım?',
+      'faqQ1': 'Nasıl damga kazanırım?',
       'faqA1':
-          'Alışverişte kasiyer mekanın kartını telefonuna değdirir, damga anında eklenir.',
+          'Ödeme yaparken kasiyer mekânın kartını telefonuna dokundurur, damga anında eklenir.',
       'faqQ2': 'Ödülü nasıl alırım?',
       'faqA2':
           'Kart dolunca "Kartlarım" bölümünde bildirim görürsün. Sonraki ziyaretinde hediyeni kasadan teslim alırsın.',
       'faqQ3': 'Birden fazla kartım olabilir mi?',
       'faqA3':
-          'Evet! Her mekanın kendi kartı var. Bir mekanın farklı programları için de ayrı kartlar biriktirebilirsin.',
+          'Evet! Her mekânın kendi kartı var. Bir mekânın farklı programları için de ayrı kartlar biriktirebilirsin.',
       'faqQ4': 'Müşteri verilerimi kim görür?',
       'faqA4':
-          'Yalnızca kart açtığın mekanlar seni görür — ve yalnızca onlardaki damga ve ziyaret sayını.',
+          'Yalnızca kart açtığın mekânlar seni görür — ve yalnızca onlardaki damga ve ziyaret sayını.',
       'faqQ5': 'Ödülün süresi doluyor mu?',
       'faqA5':
-          'Bazı programların bitiş tarihi olur. Ayrıntıyı kartın açılan sayfasında görebilirsin.',
+          'Bazı programların bitiş tarihi vardır. Ayrıntıları kartın detay sayfasında görebilirsin.',
       'faqQ6': 'Telefonumu değiştirirsem kartlarım kaybolur mu?',
       'faqA6':
           'Hayır. Hesabına yeniden giriş yaptığında tüm kartların ve damga geçmişin geri gelir.',
@@ -2166,7 +2166,7 @@ class S {
       'themeDark': 'Koyu',
       'themeDarkSub': 'Her zaman koyu temayı kullan',
       'themeSystem': 'Sistem',
-      'themeSystemSub': 'Cihaz ayarını izle',
+      'themeSystemSub': 'Cihaz ayarını kullan',
       'languageNote': 'Not: yerelleştirme yakında tüm ekranlara yayılacak.',
       'businessProfileUpdated': 'İşletme profili güncellendi ✓',
       'photoNotPicked': 'Görsel seçilmedi',
@@ -2181,32 +2181,32 @@ class S {
           'Bu görsel müşteri ana sayfasında görünür. Kare / logo görseli yükle.',
       'uploadLogo': 'Logo yükle',
       'change': 'Değiştir',
-      'sectionBasicInfo': 'Temel bilgi',
+      'sectionBasicInfo': 'Temel bilgiler',
       'name': 'Ad',
       'taglineLabel': 'Slogan / kısa açıklama',
       'category': 'Kategori',
-      'sectionContactHours': 'İletişim & saatler',
+      'sectionContactHours': 'İletişim ve saatler',
       'address': 'Adres',
       'workingHours': 'Çalışma saatleri',
       'workingHoursHint': 'örn. 09:00 – 23:00',
       'openNow': 'Açık',
       'closedNow': 'Kapalı',
-      'collectPoints': 'Puan Topla',
+      'collectPoints': 'Coin topla',
       'nfcTitle': 'Kartı okut',
       'nfcHoldPhone': 'Telefonu kasadaki karta yaklaştır',
-      'nfcHoldPhoneBody': 'Kasiyer damga veya puan kartını telefonun arkasına değdirsin.',
+      'nfcHoldPhoneBody': 'Kasiyer damga veya puan kartını telefonunun arkasına dokundursun.',
       'nfcShowQrInstead': 'QR göster',
       'nfcUnsupported': 'Bu telefonda NFC yok',
       'nfcUnsupportedBody': 'Damga ve puanların için kasiyere başvur — hesabına elle ekleyebilir.',
       'nfcDisabled': 'NFC kapalı',
       'nfcDisabledBody': 'Telefon ayarlarından NFC’yi aç ve tekrar dene.',
       'nfcRetry': 'Tekrar dene',
-      'nfcFailed': 'Olmadı',
+      'nfcFailed': 'Başarısız oldu',
       'nfcAgain': 'Tekrar okut',
       'nfcNotOurCard': 'Bu bir Qazan kartı değil.',
       'nfcOfflineQueued': 'İnternet yok — okutma kaydedildi, bağlantı gelince gönderilecek.',
-      'nfcQueuedSent': 'Çevrimdışı {n} okutma gönderildi',
-      'nfcCards': 'NFC kartlar',
+      'nfcQueuedSent': '{n} çevrimdışı okutma gönderildi',
+      'nfcCards': 'NFC kartları',
       'nfcTapLog': 'Okutmalar',
       'nfcWriteCard': 'Karta yaz',
       'nfcWriteHold': 'Boş kartı telefonun arkasına yaklaştır',
@@ -2217,9 +2217,9 @@ class S {
       'nfcPointsPerTap': 'Okutma başına puan',
       'nfcCooldown': 'Bekleme (sn)',
       'nfcDailyCap': 'Günlük limit (müşteri başına)',
-      'nfcBlock': 'Blokla',
-      'nfcUnblock': 'Bloku kaldır',
-      'nfcRotate': 'Yeni kod ver',
+      'nfcBlock': 'Engelle',
+      'nfcUnblock': 'Engeli kaldır',
+      'nfcRotate': 'Yeni kod oluştur',
       'nfcSuspiciousOnly': 'Şüpheli',
       'nfcTapShort': 'Kartı okut',
       'loginSub': 'Hesabınla giriş yap — müşteri ya da işletme fark etmez.',
@@ -2232,15 +2232,15 @@ class S {
       'noPendingRewardsHint': 'Müşteri kartı tamamlayınca veya coinle hediye alınca burada görünür.',
       'rewardHandOver': 'Kullanıldı',
       'rewardHandOverTitle': 'Hediye kullanıldı olarak işaretlensin mi?',
-      'onbTitle2': 'Kartı telefona okut',
+      'onbTitle2': 'Kartı telefona dokundur',
       'nfcCardsTrailing': 'Damga ve puan kartları',
       'nfcNoCardsBusiness': 'Henüz kart verilmemiş — admin ile iletişime geçin.',
-      'nfcNotWritten': 'Karta yazılmadı',
+      'nfcNotWritten': 'Karta yazılmamış',
       'nfcNotWritable': 'Bu etikete yazılamıyor (kilitli veya uyumsuz).',
-      'nfcWrittenBody': 'Kartı kasaya ver. Artık müşteri telefonlarına okutulabilir.',
+      'nfcWrittenBody': 'Kartı kasaya yerleştir. Artık müşteri telefonlarına okutulabilir.',
       'nfcCooldownHelp': 'Aynı müşteri bu kartı ne sıklıkla okutabilir.',
       'menuOwnerHint':
-          'Müşteriler ne sunduğunu ve fiyatları görsün diye menü ekle.',
+          'Müşterilerin sunduklarını ve fiyatlarını görebilmesi için menü ekle.',
       'menuDeleteBody': 'Bu ürün menüden silinecek.',
       'deleteReviewTitle': 'Yorum silinsin mi?',
       'lowRatingsOnly': '1–2 yıldız',
@@ -2248,15 +2248,15 @@ class S {
       'menuOwnerTrailing': 'Ürünler, fiyatlar',
       'reviewsOwnerTrailing': 'Müşteri yorumları',
       'adImageLabel': 'Arka plan fotoğrafı',
-      'adImageHint': 'Boş bırakılırsa mekanın kapak fotoğrafı kullanılır.',
+      'adImageHint': 'Boş bırakılırsa mekânın kapak fotoğrafı kullanılır.',
       'uploadPhoto': 'Fotoğraf yükle',
       'reviewLockedHint':
-          'Yorum yazmak için bu mekanda en az bir damga veya coin kazan.',
+          'Yorum yazmak için bu mekânda en az bir damga veya coin kazan.',
       'rewardReadyTitle': 'Hediyen hazır!',
       'rewardReadyBody':
           'Kartını tamamladın. Hediyeni kasadan teslim al.',
       'useReward': 'Kullan',
-      'moreCampaigns': '+{n} Kampanya daha',
+      'moreCampaigns': '+{n} kampanya daha',
       'moreCampaignsShort': '+{n} kampanya',
       'instagramHint': '@hesap',
       'sectionLocationMap': 'Konum (harita)',
@@ -2264,23 +2264,23 @@ class S {
       'latitude': 'Enlem (lat)',
       'longitude': 'Boylam (lng)',
       'sectionAmenities': 'Olanaklar',
-      'amWifi': 'Wifi',
-      'amWorkspace': 'Çalışma',
+      'amWifi': 'Wi-Fi',
+      'amWorkspace': 'Çalışma alanı',
       'amMeeting': 'Toplantı',
       'amGarden': 'Bahçe',
       'amParking': 'Otopark',
       'amVegan': 'Vegan',
-      'amPet': 'Evcil',
-      'sectionPhotoMenu': 'Fotoğraf & menü',
+      'amPet': 'Evcil hayvan dostu',
+      'sectionPhotoMenu': 'Fotoğraf ve menü',
       'businessPhotosHint':
           'İşletme fotoğrafları — telefonundan/bilgisayarından yükle (profil ve arama sayfasında görünür).',
       'menuLink': 'Menü bağlantısı',
       'menuLinkHint': 'https://... (PDF / site / görsel)',
-      'sectionCoinSystem': 'Koin sistemi',
-      'coinRate': 'Koin oranı (1 ₼ için kaç koin)',
-      'coinRateHint': 'örn. 0.1  → 1000 ₼ = 100 koin',
+      'sectionCoinSystem': 'Coin sistemi',
+      'coinRate': 'Coin oranı (1 ₼ için kaç coin)',
+      'coinRateHint': 'örn. 0.1  → 1000 ₼ = 100 coin',
       'coinRateNote':
-          'Kasiyer taradığında fiş tutarını yazar — koin otomatik hesaplanır. Ödül kataloğu ise "Programlar" bölümündedir.',
+          'Kasiyer işlem sırasında fiş tutarını girer — coin otomatik hesaplanır. Ödül kataloğu ise «Programlar» bölümündedir.',
       'translationsOptional': 'Çeviriler (isteğe bağlı)',
       'translationsHint':
           'Adı ve sloganı EN / RU / TR dillerinde doldurabilirsin.',
@@ -2302,15 +2302,15 @@ class S {
       'platformPanel': 'Platform paneli',
       'signOutAdminBody': 'Admin hesabından çıkacaksın.',
       'noData': 'Veri yok',
-      'statsUnavailable': 'İstatistik mevcut değil.',
+      'statsUnavailable': 'İstatistikler şu anda kullanılamıyor.',
       'promotions': 'Reklamlar',
       'menus': 'Menüler',
       'adminUser': 'Kullanıcılar',
       'adminBusiness': 'İşletmeler',
       'loyaltyCard': 'Sadakat kartı',
-      'coinTransaction': 'Koin işlemi',
-      'coinCirculation': 'Koin dolaşımı',
-      'currentBalanceCoin': 'güncel bakiye (koin)',
+      'coinTransaction': 'Coin işlemi',
+      'coinCirculation': 'Coin dolaşımı',
+      'currentBalanceCoin': 'güncel bakiye (coin)',
       'earnedLabel': 'Kazanıldı',
       'spentLabel': 'Harcandı',
       'recentSignups': 'Son kayıtlar',
@@ -2334,7 +2334,7 @@ class S {
       'registerBusinessSub': 'İşletme profilin hazırlanıyor.',
       'registerCustomerSub': 'Bir dakikada katıl ve ilk damganı kazan.',
       'businessNameHint': 'örn. Qazan Coffee',
-      'fullNameHint': 'örn. Ali Memmedov',
+      'fullNameHint': 'örn. Ali Yılmaz',
       'emailHint': 'sen@qazan.az',
       'enterNameShort': 'Adını gir',
       'invalidEmail': 'Geçerli bir e-posta gir',
@@ -2354,7 +2354,7 @@ class S {
       'skip': 'Geç',
       'loginBusinessSub':
           'İşletme hesabına giriş yap ve müşterilerini takip et.',
-      'loginCustomerSub': 'Giriş yap ve favori mekanlarından kazan.',
+      'loginCustomerSub': 'Giriş yap ve sevdiğin mekânlardan kazan.',
       'loginFailed': 'Giriş başarısız',
       'passwordShort': 'Şifre çok kısa',
       'resetPassword': 'Şifreyi sıfırla',
@@ -2368,7 +2368,7 @@ class S {
       'sendCode': 'Kod gönder',
       'resendCode': 'Kodu tekrar gönder',
       'confirmationCode': 'Onay kodu',
-      'sixDigits': '6 hane',
+      'sixDigits': '6 haneli',
       'enterSixDigitCode': '6 haneli kodu gir',
       'eightPlusChars': '8+ karakter',
       'updatePasswordAction': 'Şifreyi güncelle',
@@ -2453,7 +2453,7 @@ class S {
       'sendToAll': 'Herkese gönder',
       'sentItems': 'Gönderilenler',
       'noNotifSent': 'Henüz bildirim gönderilmedi.',
-      'coinAdjustment': 'Coin düzenlemesi',
+      'coinAdjustment': 'Coin düzeltmesi',
       'coinControl': 'Coin kontrolü',
       'recentTransactions': 'Son işlemler',
       'noTransactions': 'İşlem yok',
@@ -2462,7 +2462,7 @@ class S {
       'transactionWord': 'İşlemler',
       'unknownParen': '(bilinmiyor)',
       'adjustPositiveNegative':
-          'Pozitif değer coin ekler, negatif değer çıkarır.',
+          'Artı tutar coin ekler, eksi tutar coin düşer.',
       'pickUserAndAmount':
           'Bir kullanıcı seç ve sıfırdan farklı bir tutar gir.',
       'searchUserByEmail': 'E-posta ile kullanıcı bul',
@@ -2474,7 +2474,7 @@ class S {
       'businessLabel': 'İşletmeler',
       'newAd': 'Yeni reklam',
       'noAdsYet': 'Henüz reklam yok',
-      'createFirstBanner': '«Yeni reklam» ile ilk afişini oluştur.',
+      'createFirstBanner': '«Yeni reklam» ile ilk reklamını oluştur.',
       'deleteAdTitle': 'Reklam silinsin mi?',
       'deleteFailed': 'Silme başarısız',
       'activeWord': 'Aktif',
@@ -2503,15 +2503,15 @@ class S {
       'categoryHint': 'örn. Kahveler, Ana yemekler',
       'descriptionOptionalField': 'Açıklama (isteğe bağlı)',
       'priceOptional': 'Fiyat (₼, isteğe bağlı)',
-      'discoverCardHint': 'Favori mekanını Keşfet\'te bul ve kartını al.',
+      'discoverCardHint': 'Favori mekânını Keşfet\'te bul ve kartını al.',
       'coinBalanceNotLoaded': 'Coin bakiyesi yüklenemedi',
       'myCoinBalance': 'Coin bakiyem',
-      'scanQr': 'QR\'ı tara',
+      'scanQr': 'QR kodu tara',
       'holdCustomerQr': 'Müşterinin QR kodunu çerçeveye tut',
-      'autoDetected': 'Otomatik algılandı',
+      'autoDetected': 'Otomatik algılanır',
       'createBusinessFirst': 'Taramak için önce işletmeni oluştur.',
       'customerFound': 'Müşteri bulundu',
-      'activeRewards': 'Aktif ödüller',
+      'activeRewards': 'Aktif hediyeler',
       'giveStamp': 'Damga ver',
       'giveCoin': 'Coin ver',
       'stampRewardLabel': 'Damga ödülü',
@@ -2522,9 +2522,9 @@ class S {
       'noStories': 'Hikaye yok',
       'signOutBody':
           'Hesabından çıkış yapacaksın. Tekrar giriş yaparak dönebilirsin.',
-      'deleteAccountTitle': 'Hesabını sil?',
+      'deleteAccountTitle': 'Hesabın silinsin mi?',
       'deleteAccountBody':
-          'Bu, hesabını kalıcı olarak siler. Profil verilerin silinir ve bu geri alınamaz.\n\nKazandığın coinler ve kartlar da erişilemez olur.',
+          'Bu işlem hesabını kalıcı olarak siler. Profil verilerin silinir ve bu işlem geri alınamaz.\n\nKazandığın coinlere ve kartlara da artık erişemezsin.',
       'accountDeleteFailed': 'Hesap silme başarısız',
       'phoneWord': 'Telefon',
       'whatsappSub': 'Mesaj gönder — 5 dakika içinde yanıtlarız',
@@ -2534,7 +2534,7 @@ class S {
       'notifActiveSuffix': 'aktif',
       'rewardsActiveTab': 'Aktif',
       'rewardsUsedTab': 'Kullanılan',
-      'noActiveRewards': 'Henüz aktif ödül yok',
+      'noActiveRewards': 'Henüz aktif hediyen yok',
       'noActiveRewardsSub':
           'İşletme sayfasında coin ile hediye al veya bir damga kartını tamamla.',
       'noUsageHistory': 'Henüz kullanım geçmişi yok',
@@ -2545,20 +2545,20 @@ class S {
       'usedPrefix': 'Kullanıldı',
       'nowWord': 'şimdi',
       'minAgo': 'dk önce',
-      'hourAgo': 'sa önce',
-      'dayAgo': 'g önce',
+      'hourAgo': 'saat önce',
+      'dayAgo': 'gün önce',
       'noNotifications': 'Bildirim yok',
       'newNotifsHere': 'Yeni bildirimler burada görünecek.',
       'menuWord': 'Menü',
-      'fullMenu': 'Tüm menü',
+      'fullMenu': 'Menünün tamamı',
       'showQr': 'QR göster',
       'campaigns': 'Kampanyalar',
       'noCampaignYet': 'Henüz kampanya yok',
-      'campaignComingSoon': 'Bu mekan yakında teklifler ekleyecek.',
+      'campaignComingSoon': 'Bu mekân yakında teklifler ekleyecek.',
       'joinCampaign': 'Kampanyaya katıl',
       'buyWithCoin': 'Coin ile al',
       'buyWithCoinHint':
-          '"Al" düğmesine bas — coin düşülür, hediye Hediyelerim\'e eklenir. Sonra kasadan teslim alırsın.',
+          '«Al» düğmesine dokun — coin düşülür, hediye Hediyelerim bölümüne eklenir. Sonra kasadan teslim alırsın.',
       'buyAction': 'Al',
       'insufficientWord': 'Yetersiz',
       'mAway': 'm uzakta',
@@ -2566,8 +2566,8 @@ class S {
       'errorOccurred': 'Bir hata oluştu',
       'helloName': 'Merhaba',
       'whereEarnToday': 'Bugün nereden kazanalım?',
-      'friendFallback': 'Dost',
-      'allPlaces': 'Tüm mekanlar',
+      'friendFallback': 'Dostum',
+      'allPlaces': 'Tüm mekânlar',
       'nothingFoundHint': 'Filtreyi değiştir veya başka bir kelime ara.',
       'directions': 'Yol tarifi',
       'reviewsNotLoaded': 'Yorumlar yüklenemedi',
@@ -2583,7 +2583,7 @@ class S {
       'atLeastOneStar': 'En az 1 yıldız seç',
       'memberSinceLabel': 'Müşteri',
       'myQrTitle': 'QR kodum',
-      'showThisCodeHint': 'Bu kodu mekanda göster — damgan otomatik eklenir.',
+      'showThisCodeHint': 'Bu kodu mekânda göster — damgan otomatik eklenir.',
       'stampWordShort': 'damga',
       'coinGivenSuffix': 'coin müşteriye verildi',
       'usedSuffixCheck': 'kullanıldı ✓',
@@ -2601,14 +2601,14 @@ class S {
       'catOther': 'Diğer',
       'scanTapHint': 'Tek dokunuş — damga otomatik eklenir.',
       'firstCustomerHint':
-          'Kartı ilk kez bir müşterinin telefonuna değdirdiğinde burada görünür.',
+          'Kartı bir müşterinin telefonuna ilk kez dokundurduğunda müşteri burada görünür.',
       'daysLeftSuffix': 'gün kaldı',
       'hoursLeftSuffix': 'saat kaldı',
       'minsLeftSuffix': 'dk kaldı',
       'rewardFreeItem': 'Ücretsiz ürün',
       'rewardPercentDiscount': 'Yüzde indirim',
       'rewardFixedDiscount': 'Sabit indirim',
-      'rewardCashback': 'Cashback',
+      'rewardCashback': 'Nakit iade',
       'freeWord': 'ücretsiz',
       'onWord': 'için',
       'discountWord': 'indirim',
@@ -2616,8 +2616,8 @@ class S {
       'onbTitle1': 'Sevdiğin yerlerden kazan',
       'onbSub1':
           'Kafeleri, restoranları, salonları keşfet — her ziyaret sana bonus getirsin.',
-      'onbSub2': 'Kasiyer kartı telefonuna değdirir — damga ve puan otomatik yazılır.',
-      'onbTitle3': 'Ödülleri topla',
+      'onbSub2': 'Kasiyer kartı telefonuna dokundurur — damga ve puan otomatik eklenir.',
+      'onbTitle3': 'Ödüllerini topla',
       'onbSub3': '6. kahve bizden — sana özel tekliflerle kazan.',
       'getStarted': 'Başlayalım',
       'continueAction': 'Devam et',

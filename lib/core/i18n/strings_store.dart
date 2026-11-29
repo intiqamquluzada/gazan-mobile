@@ -11,10 +11,10 @@ extension StoreStrings on S {
   String get consentPrefix => _st('consentPrefix', 'Qeydiyyatdan keçməklə ');
   String get consentAnd => _st('consentAnd', 'ni qəbul edir və ');
   String get consentSuffix => _st('consentSuffix', ' ilə tanış olduğunu təsdiqləyirsən.');
-  String get legalSection => _st('legalSection', 'Hüquqi');
+  String get legalSection => _st('legalSection', 'Hüquqi məlumat');
 
   String get reportReview => _st('reportReview', 'Şikayət et');
-  String get reportReviewTitle => _st('reportReviewTitle', 'Bu rəyi niyə şikayət edirsən?');
+  String get reportReviewTitle => _st('reportReviewTitle', 'Bu rəydən niyə şikayət edirsən?');
   String get reportReasonAbusive => _st('reportReasonAbusive', 'Təhqiramiz və ya nifrət dolu');
   String get reportReasonSpam => _st('reportReasonSpam', 'Spam və ya reklam');
   String get reportReasonFake => _st('reportReasonFake', 'Saxta və ya yanıltıcı');
@@ -22,7 +22,7 @@ extension StoreStrings on S {
   String get reportNoteHint => _st('reportNoteHint', 'Qeyd (istəyə bağlı)');
   String get reportSend => _st('reportSend', 'Göndər');
   String get reportSent => _st('reportSent', 'Şikayətin göndərildi. 24 saat ərzində yoxlanılacaq.');
-  String get reportedFilter => _st('reportedFilter', 'Şikayət edilən');
+  String get reportedFilter => _st('reportedFilter', 'Şikayət olunanlar');
   String reportCount(int n) => switch (lang) {
         'en' => '$n reports',
         'ru' => 'Жалоб: $n',
@@ -96,7 +96,6 @@ const Map<String, Map<String, String>> _store = <String, Map<String, String>>{
     'reportSent': 'Şikayetin gönderildi. 24 saat içinde incelenecek.',
     'reportedFilter': 'Şikayet edilen',
     'deleteBusinessAccountBody':
-        'Hesabın ve kişisel verilerin silinecek, tüm cihazlarda çıkış yapılacak. '
-            'Mekân sayfası bir yönetici kapatana kadar görünebilir. Bu işlem geri alınamaz.',
+        'Hesabın ve kişisel verilerin silinecek, tüm cihazlarda oturumun kapatılacak. Mekân sayfası admin kapatana kadar görünebilir. Bu işlem geri alınamaz.',
   },
 };

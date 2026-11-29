@@ -80,7 +80,7 @@ dev_dependencies:
   flutter_launcher_icons: ^0.14.1
   flutter_native_splash: ^2.4.3
 
-# Native launch screen (shown before Flutter boots) — the pot-of-gold logo
+# Native launch screen (shown before Flutter boots) — the white Qazan logo
 # tile on brand orange (mid-tone of the Flutter splash gradient).
 # Regenerate with: dart run flutter_native_splash:create
 flutter_native_splash:
@@ -89,6 +89,7 @@ flutter_native_splash:
   android_12:
     color: "#F68328"
     image: assets/branding/splash_logo_android12.png
+    icon_background_color: "#FFFFFF"
   web: false
 
 # App launcher icons — regenerate with:
@@ -103,8 +104,8 @@ flutter_launcher_icons:
   web:
     generate: true
     image_path: "assets/branding/app_icon.png"
-    background_color: "#F68328"
-    theme_color: "#F68328"
+    background_color: "#FFFFFF"
+    theme_color: "#F06416"
   macos:
     generate: true
     image_path: "assets/branding/app_icon.png"
