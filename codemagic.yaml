@@ -41,22 +41,36 @@ workflows:
       - name: Signing profiles
         script: |
           # A fresh ad-hoc profile is made on every build, so it always holds
-          # every iPhone registered in the Apple Developer account. The
-          # certificate is the one whose private key is CERTIFICATE_PRIVATE_KEY
-          # (created on the first run if Apple has none for it).
+          # every iPhone registered in the Apple Developer account. Only the
+          # profiles this workflow made ("Qazan ios_app_adhoc ...") are
+          # replaced; the team's own Xcode profiles are left alone. The
+          # certificate is the one whose private key is CERTIFICATE_PRIVATE_KEY.
+          set +e
+          app-store-connect profiles list --type IOS_APP_ADHOC --json > /tmp/profiles.json
+          python3 - <<'PY2' > /tmp/old_profiles.txt
+          import json
+          try:
+              items = json.load(open("/tmp/profiles.json"))
+          except Exception:
+              items = []
+          for p in items:
+              name = (p.get("attributes") or {}).get("name", "")
+              if name.startswith("Qazan ios_app_adhoc"):
+                  print(p["id"])
+          PY2
+          while read -r id; do
+            [ -n "$id" ] && app-store-connect profiles delete "$id" && echo "removed old profile $id"
+          done < /tmp/old_profiles.txt
+          set -e
           keychain initialize
-          app-store-connect fetch-signing-files az.qazan.app \
-            --type IOS_APP_ADHOC --create \
-            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          app-store-connect fetch-signing-files az.qazan.app             --type IOS_APP_ADHOC --create             --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
           keychain add-certificates
           xcode-project use-profiles
-          # The ad-hoc profile lists every iPhone registered in the Apple
-          # Developer account; print them so the build log shows who can install.
-          for p in "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision; do
-            security cms -D -i "$p" > /tmp/profile.plist
+          # Print who can install this build.
+          for p in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do
+            security cms -D -i "$p" > /tmp/profile.plist || continue
             echo "== $(/usr/libexec/PlistBuddy -c 'Print :Name' /tmp/profile.plist)"
-            /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' /tmp/profile.plist 2>/dev/null \
-              | grep -E '[0-9A-Fa-f-]{24,}' | sed 's/^ */   device /' || echo "   (no device list)"
+            /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' /tmp/profile.plist 2>/dev/null               | grep -E '[0-9A-Fa-f-]{24,}' | sed 's/^ */   device /'
           done
       - name: Build IPA
         script: |
