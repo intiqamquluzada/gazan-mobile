@@ -37,7 +37,16 @@ workflows:
           export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
           cd ios && pod install --repo-update
       - name: Signing profiles
-        script: xcode-project use-profiles
+        script: |
+          xcode-project use-profiles
+          # The ad-hoc profile lists every iPhone registered in the Apple
+          # Developer account; print them so the build log shows who can install.
+          for p in "$HOME/Library/MobileDevice/Provisioning Profiles/"*.mobileprovision; do
+            security cms -D -i "$p" > /tmp/profile.plist
+            echo "== $(/usr/libexec/PlistBuddy -c 'Print :Name' /tmp/profile.plist)"
+            /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' /tmp/profile.plist 2>/dev/null \
+              | grep -E '[0-9A-Fa-f-]{24,}' | sed 's/^ */   device /' || echo "   (no device list)"
+          done
       - name: Build IPA
         script: |
           flutter build ipa --release \
