@@ -61,6 +61,10 @@ workflows:
           while read -r id; do
             [ -n "$id" ] && app-store-connect profiles delete "$id" && echo "removed old profile $id"
           done < /tmp/old_profiles.txt
+          # The app opens card links (universal links), so the App ID needs
+          # Associated Domains; enabling an already enabled capability is a no-op.
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier az.qazan.app                   --strict-match-identifier --json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+          app-store-connect bundle-ids enable-capabilities "$BID" --capability ASSOCIATED_DOMAINS             && echo "Associated Domains enabled on $BID"
           set -e
           keychain initialize
           app-store-connect fetch-signing-files az.qazan.app             --type IOS_APP_ADHOC --create             --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
