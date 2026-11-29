@@ -20,17 +20,17 @@
 		<key>FlutterDeepLinkingEnabled</key>
 		<true/>
 		<key>NFCReaderUsageDescription</key>
-		<string>Qazan, mekânın sadakat kartını okuyarak damga, coin ve hediye eklemek ve kasada hediyeni kullanmak için NFC kullanır.</string>
+		<string>Qazan, mekânın sadakat kartını okuyarak damga ve coin eklemek ve kasada hediyelerini kullanmak için NFC kullanır.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Profil fotoğrafını ve işletmenin logo ve fotoğraflarını yüklemek için fotoğraflarına erişim gerekir.</string>
+		<string>Profil fotoğrafını, işletmenin logosunu ve fotoğraflarını yüklemek için fotoğraflarına erişim gerekir.</string>
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>comgooglemaps</string>
 		</array>
 		<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-		<string>Yakındaki mekânları ve uzaklığını göstermek ve kart okuttuğunda mekânda olduğunu doğrulamak için konumun kullanılır. Qazan konumunu arka planda takip etmez.</string>
+		<string>Yakındaki mekânları ve onlara olan uzaklığı göstermek ve kart okuttuğunda mekânda olduğunu doğrulamak için konumun kullanılır. Qazan konumunu arka planda takip etmez.</string>
 		<key>NSLocationWhenInUseUsageDescription</key>
-		<string>Yakındaki mekânları ve uzaklığını göstermek ve kart okuttuğunda mekânda olduğunu doğrulamak için konumun kullanılır.</string>
+		<string>Yakındaki mekânları ve onlara olan uzaklığı göstermek ve kart okuttuğunda mekânda olduğunu doğrulamak için konumun kullanılır.</string>
 		<key>CFBundleDevelopmentRegion</key>
 		<string>$(DEVELOPMENT_LANGUAGE)</string>
 		<key>CFBundleDisplayName</key>

@@ -12,11 +12,11 @@ extension NfcCardStrings on S {
   String get cHowSpend => _c('howSpend',
       'Hədiyyə kartı: müştəri toxundurur, kassada onun hədiyyələri və coinləri açılır.');
   String get cHowPlace => _c('howPlace',
-      'Kartı kassaya yapışdır və adını yaz (məs. «Kassa 1»), harada olduğu bilinsin.');
+      'Kartı kassaya yapışdır və ona ad ver (məs. «Kassa 1») ki, harada olduğu bilinsin.');
 
   // Purposes.
   String get cEarnShort => _c('earnShort', 'Qazandırır');
-  String get cSpendShort => _c('spendShort', 'Hədiyyə xərclədir');
+  String get cSpendShort => _c('spendShort', 'Hədiyyə açır');
   String get cEarnTitle => _c('earnTitle', 'Qazandıran kartlar');
   String get cSpendTitle => _c('spendTitle', 'Hədiyyə kartları');
   String get cUnsetTitle => _c('unsetTitle', 'Ayarlanmamış kartlar');
@@ -75,7 +75,7 @@ extension NfcCardStrings on S {
   String get cNoCampaign => _c('noCampaign',
       'Açıq möhür kampaniyası yoxdur. Əvvəlcə Kampaniyalar bölməsində yarat.');
   String get cOpenCampaigns => _c('openCampaigns', 'Kampaniyalara keç');
-  String get cStepWhere => _c('stepWhere', 'Harada durur?');
+  String get cStepWhere => _c('stepWhere', 'Harada yerləşir?');
   String get cWhereHint => _c('whereHint', 'Məs. Kassa 1');
   List<String> get cQuickPlaces =>
       _c('quickPlaces', 'Kassa 1|Kassa 2|Bar|Giriş').split('|');
@@ -97,7 +97,7 @@ extension NfcCardStrings on S {
           .replaceAll('{n}', '$n')
           .replaceAll('{c}', campaign);
   String get cPreviewSpend => _c('previewSpend',
-      'Kassa ekranında onun hədiyyələri və coinləri açılacaq — kassir istifadə edildi deyə işarələyir.');
+      'Kassa ekranında onun hədiyyələri və coinləri açılacaq — kassir onları istifadə olundu kimi qeyd edir.');
   String get cPickPurpose => _c('pickPurpose', 'Kartın nə edəcəyini seç');
   String get cSave => _c('save', 'Yadda saxla');
 
@@ -111,7 +111,7 @@ extension NfcCardStrings on S {
   // Admin.
   String get cNewCard => _c('newCard', 'Yeni kart');
   String get cVenue => _c('venue', 'Məkan');
-  String get cLetOwnerChoose => _c('letOwner', 'İşletmə özü seçsin');
+  String get cLetOwnerChoose => _c('letOwner', 'Biznes sahibi özü seçsin');
   String get cCreateAndWrite => _c('createWrite', 'Yarat və karta yaz');
   String get cNoVenueCards => _c('noVenueCards', 'Bu məkanın kartı yoxdur');
   String get cWhichVenue => _c('whichVenue', 'Hansı məkan üçün?');
@@ -260,9 +260,9 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'howTitle': 'Kartlar nasıl çalışır',
     'howEarn': 'Kazandıran kart: müşteri telefonunu dokundurur, damga veya coin kazanır.',
     'howSpend': 'Hediye kartı: müşteri dokundurur, kasada hediyeleri ve coinleri açılır.',
-    'howPlace': 'Her kartı yerine yapıştır ve adını yaz (ör. “Kasa 1”), nerede olduğu belli olsun.',
+    'howPlace': 'Her kartı yerine yapıştır ve adını yaz (örn. “Kasa 1”), nerede olduğu belli olsun.',
     'earnShort': 'Kazandırır',
-    'spendShort': 'Hediye harcatır',
+    'spendShort': 'Hediye kullandırır',
     'earnTitle': 'Kazandıran kartlar',
     'spendTitle': 'Hediye kartları',
     'unsetTitle': 'Ayarlanmamış kartlar',
@@ -279,12 +279,12 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'today': 'Bugün: {n}',
     'justNow': 'az önce',
     'minAgo': '{n} dk önce',
-    'hourAgo': '{n} sa önce',
+    'hourAgo': '{n} saat önce',
     'dayAgo': '{n} gün önce',
     'setUp': 'Ayarla',
     'change': 'Değiştir',
     'scanCard': 'Kartı okut',
-    'scanHint': 'Kartı telefonun arkasına tut — hangi kart olduğunu gösterelim.',
+    'scanHint': 'Kartı telefonun arkasına tut — hangi kart olduğunu göstereceğiz.',
     'blockTitle': 'Kart engellensin mi?',
     'blockBody': 'Tekrar açılana kadar hiçbir şey yapmaz. Kaybolan veya çalınan kart için kullan.',
     'stepWhat': 'Bu kart ne yapacak?',
@@ -297,18 +297,18 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'noCampaign': 'Açık damga kampanyası yok. Önce Kampanyalar bölümünde oluştur.',
     'openCampaigns': 'Kampanyalara git',
     'stepWhere': 'Nerede duruyor?',
-    'whereHint': 'Ör. Kasa 1',
+    'whereHint': 'örn. Kasa 1',
     'advanced': 'Gelişmiş ayarlar',
     'repeat': 'Aynı müşteri tekrar okutabilir',
     'dailyCap': 'Bir müşteri günde en çok',
     'noWait': 'hemen',
     'afterMin': '{n} dk sonra',
-    'afterHour': '{n} sa sonra',
+    'afterHour': '{n} saat sonra',
     'times': '{n} kez',
     'previewTitle': 'Müşteri dokununca',
     'previewCoins': '+{n} coin kazanacak.',
     'previewStamps': '“{c}” kampanyasına {n} damga düşecek.',
-    'previewSpend': 'kasa ekranında hediyeleri ve coinleri açılacak — kasiyer kullanıldı diye işaretler.',
+    'previewSpend': 'kasa ekranında hediyeleri ve coinleri açılır — kasiyer kullanılanları işaretler.',
     'pickPurpose': 'Kartın ne yapacağını seç',
     'save': 'Kaydet',
     'emptyTitle': 'Henüz kartın yok',

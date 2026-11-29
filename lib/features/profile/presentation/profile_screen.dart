@@ -329,20 +329,8 @@ class ProfileScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.alternate_email_rounded),
               title: Text(s.email),
-              subtitle: const Text('hello@qazan.az'),
-              onTap: () => _launch(context, 'mailto:hello@qazan.az', s),
-            ),
-            ListTile(
-              leading: const Icon(Icons.phone_rounded),
-              title: Text(s.phoneWord),
-              subtitle: const Text('+994 12 555 00 00'),
-              onTap: () => _launch(context, 'tel:+994125550000', s),
-            ),
-            ListTile(
-              leading: const Icon(Icons.chat_bubble_outline_rounded),
-              title: const Text('WhatsApp'),
-              subtitle: Text(s.whatsappSub),
-              onTap: () => _launch(context, 'https://wa.me/994125550000', s),
+              subtitle: const Text('support@qazan.app'),
+              onTap: () => _launch(context, 'mailto:support@qazan.app', s),
             ),
             const SizedBox(height: AppSpacing.lg),
             PrimaryButton(
