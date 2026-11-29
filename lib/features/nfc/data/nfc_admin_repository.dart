@@ -110,6 +110,7 @@ class NfcTapLog {
     required this.pointsDelta,
     required this.stampsDelta,
     required this.suspicious,
+    this.tagId,
     this.distanceM,
     this.createdAt,
     this.note,
@@ -120,6 +121,7 @@ class NfcTapLog {
   final int pointsDelta;
   final int stampsDelta;
   final bool suspicious;
+  final String? tagId;
   final int? distanceM;
   final DateTime? createdAt;
   final String? note;
@@ -132,6 +134,7 @@ class NfcTapLog {
         pointsDelta: (j['pointsDelta'] as num?)?.toInt() ?? 0,
         stampsDelta: (j['stampsDelta'] as num?)?.toInt() ?? 0,
         suspicious: (j['suspicious'] as bool?) ?? false,
+        tagId: j['tagId'] as String?,
         distanceM: (j['distanceM'] as num?)?.toInt(),
         createdAt: j['createdAt'] == null
             ? null
@@ -193,10 +196,14 @@ class NfcAdminRepository {
           ? '/api/v1/admin/nfc/tags/$id/status?value=$status'
           : '/api/v1/business/nfc/tags/$id/status?value=$status');
 
-  /// Finds the owner's card from what the phone just read.
-  Future<NfcCard> identify({required String token, String? tagUid}) async {
+  /// Finds the card the phone just read (the owner's own, or any for admin).
+  Future<NfcCard> identify({
+    required String token,
+    String? tagUid,
+    bool asAdmin = false,
+  }) async {
     final Map<String, dynamic> json = await _api.post<Map<String, dynamic>>(
-      '/api/v1/business/nfc/identify',
+      asAdmin ? '/api/v1/admin/nfc/identify' : '/api/v1/business/nfc/identify',
       body: <String, dynamic>{'token': token, 'tagUid': tagUid},
     );
     return NfcCard.fromJson(json);
@@ -212,9 +219,12 @@ class NfcAdminRepository {
     String? label,
     int? cooldownSec,
     int? dailyCapPerUser,
+    bool asAdmin = false,
   }) =>
       _api.patch<dynamic>(
-        '/api/v1/business/nfc/tags/$id/assign',
+        asAdmin
+            ? '/api/v1/admin/nfc/tags/$id/assign'
+            : '/api/v1/business/nfc/tags/$id/assign',
         body: <String, dynamic>{
           'kind': kind,
           'programId': programId,

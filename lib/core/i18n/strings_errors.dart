@@ -10,7 +10,7 @@ extension ErrorStrings on S {
       _r('errOfflineTitle', 'İnternet bağlantısı yoxdur');
   String get errOfflineBody => _r('errOfflineBody',
       'Bağlantını yoxla və yenidən cəhd et. Məlumatların itməyib.');
-  String get errServerTitle => _r('errServerTitle', 'Bir az problem yarandı');
+  String get errServerTitle => _r('errServerTitle', 'Kiçik problem yarandı');
   String get errServerBody => _r('errServerBody',
       'Bizim tərəfdə gözlənilməz problem oldu. Bir az sonra yenidən cəhd et.');
   String get errLoadTitle => _r('errLoadTitle', 'Məlumatı yükləyə bilmədik');

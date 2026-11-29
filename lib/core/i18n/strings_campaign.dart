@@ -24,11 +24,11 @@ extension CampaignStrings on S {
   String buyConfirmBody(String item, int price, int after) => switch (lang) {
         'en' => '$item for $price coins. You will have $after coins left here.',
         'ru' => '$item за $price coin. Здесь останется $after coin.',
-        'tr' => '$item, $price coin. Burada $after coin kalacak.',
+        'tr' => '$item — $price coin. Bu mekânda $after coinin kalacak.',
         _ => '$item — $price coin. Bu məkanda $after coin qalacaq.',
       };
 
-  String get coinsByVenue => _c('coinsByVenue', 'Coinlərin məkanlar üzrə');
+  String get coinsByVenue => _c('coinsByVenue', 'Məkanlar üzrə coinlərin');
   String get coinsOnlyHere => _c('coinsOnlyHere',
       'Coin yalnız qazandığın məkanda xərclənir.');
   String get noCoinsYet => _c('noCoinsYet', 'Hələ coin yoxdur');
@@ -41,7 +41,7 @@ extension CampaignStrings on S {
   String get giftInactive => _c('giftInactive', 'Satışda deyil');
   String get giftDeleteTitle => _c('giftDeleteTitle', 'Hədiyyə silinsin?');
   String get giftDeleteBody => _c('giftDeleteBody',
-      'Artıq alınmış kuponlar qüvvədə qalır.');
+      'Artıq alınmış hədiyyələr qüvvədə qalır.');
   String get programDeleteTitle =>
       _c('programDeleteTitle', 'Kampaniya silinsin?');
   String get programClosed => _c('programClosed', 'Bitib');

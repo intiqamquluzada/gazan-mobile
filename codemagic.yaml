@@ -1,0 +1,159 @@
+# Codemagic builds for the test install page (https://api.qazan.app/install/).
+# Both workflows are started by hand from the Codemagic dashboard.
+#
+# One-time setup in Codemagic (Team settings):
+#  - Integrations → App Store Connect: add the API key, name it "Qazan API key"
+#    (Issuer 68accc73-9225-4e19-a192-14158159bdcd, Key ID K53J7KTJ55, the .p8).
+#  - Environment variable CERTIFICATE_PRIVATE_KEY (group install_upload,
+#    secret): an RSA private key (PEM). The first build creates an Apple
+#    Distribution certificate for it; every build makes a fresh ad-hoc
+#    profile covering every iPhone registered in the Apple Developer account.
+#  - Code signing identities → Android keystores: upload the upload keystore,
+#    reference name "qazan_upload".
+#  - Environment variables, group "install_upload" (both secret):
+#      INSTALL_SSH_KEY      base64 of the private key of the server's
+#                           qazan-deploy user (it can only publish this page)
+#      INSTALL_KNOWN_HOSTS  the server's known_hosts line
+workflows:
+  ios-install:
+    name: iPhone → install page
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Qazan API key
+    environment:
+      # Same Flutter as the team's machines; newer ones switch iOS to Swift
+      # Package Manager, where firebase and google_sign_in pins clash.
+      flutter: 3.41.9
+      xcode: latest
+      cocoapods: default
+      groups:
+        - install_upload
+    scripts:
+      - name: Packages
+        script: |
+          flutter config --no-enable-swift-package-manager
+          flutter pub get
+      - name: CocoaPods
+        script: |
+          export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+          cd ios && pod install --repo-update
+      - name: Signing profiles
+        script: |
+          # A fresh ad-hoc profile is made on every build, so it always holds
+          # every iPhone registered in the Apple Developer account. Only the
+          # profiles this workflow made ("Qazan ios_app_adhoc ...") are
+          # replaced; the team's own Xcode profiles are left alone. The
+          # certificate is the one whose private key is CERTIFICATE_PRIVATE_KEY.
+          set +e
+          app-store-connect profiles list --type IOS_APP_ADHOC --json > /tmp/profiles.json
+          python3 - <<'PY2' > /tmp/old_profiles.txt
+          import json
+          try:
+              items = json.load(open("/tmp/profiles.json"))
+          except Exception:
+              items = []
+          for p in items:
+              name = (p.get("attributes") or {}).get("name", "")
+              if name.startswith("Qazan ios_app_adhoc"):
+                  print(p["id"])
+          PY2
+          while read -r id; do
+            [ -n "$id" ] && app-store-connect profiles delete "$id" && echo "removed old profile $id"
+          done < /tmp/old_profiles.txt
+          # The app opens card links (universal links), so the App ID needs
+          # Associated Domains; enabling an already enabled capability is a no-op.
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier az.qazan.app                   --strict-match-identifier --json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+          app-store-connect bundle-ids enable-capabilities "$BID" --capability "Associated Domains"             && echo "Associated Domains enabled on $BID"
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files az.qazan.app             --type IOS_APP_ADHOC --create             --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          xcode-project use-profiles
+          # Print who can install this build.
+          for p in "$HOME/Library/Developer/Xcode/UserData/Provisioning Profiles/"*.mobileprovision; do
+            security cms -D -i "$p" > /tmp/profile.plist || continue
+            echo "== $(/usr/libexec/PlistBuddy -c 'Print :Name' /tmp/profile.plist)"
+            /usr/libexec/PlistBuddy -c 'Print :ProvisionedDevices' /tmp/profile.plist 2>/dev/null               | grep -E '[0-9A-Fa-f-]{24,}' | sed 's/^ */   device /'
+          done
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+      - name: Publish to install page
+        script: ./ci/publish_install.sh ios
+    artifacts:
+      - build/ios/ipa/*.ipa
+
+  android-install:
+    name: Android → install page
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      flutter: 3.41.9
+      android_signing:
+        - qazan_upload
+      groups:
+        - install_upload
+    scripts:
+      - name: Packages
+        script: flutter pub get
+      - name: Signing (android/key.properties)
+        script: |
+          cat > android/key.properties <<EOF
+          storeFile=$CM_KEYSTORE_PATH
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          EOF
+      - name: Build APK
+        script: flutter build apk --release
+      - name: Publish to install page
+        script: ./ci/publish_install.sh android
+    artifacts:
+      - build/app/outputs/flutter-apk/app-release.apk
+
+  # App Store / TestFlight release. Same signing certificate as above, but an
+  # App Store profile. The build number is 100 + Codemagic's build counter so
+  # every upload is higher than the ones made by hand from a Mac.
+  ios-appstore:
+    name: iPhone → TestFlight / App Store
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Qazan API key
+    environment:
+      flutter: 3.41.9
+      xcode: latest
+      cocoapods: default
+      groups:
+        - install_upload
+    scripts:
+      - name: Packages
+        script: |
+          flutter config --no-enable-swift-package-manager
+          flutter pub get
+      - name: CocoaPods
+        script: |
+          export LANG=en_US.UTF-8 LC_ALL=en_US.UTF-8
+          cd ios && pod install --repo-update
+      - name: Signing (App Store)
+        script: |
+          set +e
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier az.qazan.app --strict-match-identifier --json | python3 -c 'import json,sys; print(json.load(sys.stdin)[0]["id"])')
+          app-store-connect bundle-ids enable-capabilities "$BID" --capability "Associated Domains"
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files az.qazan.app --type IOS_APP_STORE --create --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
+          xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          flutter build ipa --release --build-number=$((100 + BUILD_NUMBER)) \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true

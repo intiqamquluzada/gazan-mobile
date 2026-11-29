@@ -27,7 +27,7 @@ extension HintStrings on S {
   String get hintNotifBody =>
       _h('hintNotifBody', 'Müştərilərin görəcəyi mətn');
   String get hintPromoTitle =>
-      _h('hintPromoTitle', 'məs. 5 qəhvəyə 6-cı pulsuz');
+      _h('hintPromoTitle', 'məs. 5 qəhvə al, 6-cı pulsuz');
   String get hintPromoSubtitle =>
       _h('hintPromoSubtitle', 'məs. The Bagel Bar — hər gün');
   String get hintEmoji => _h('hintEmoji', 'məs. 🎉');
@@ -96,7 +96,7 @@ const Map<String, Map<String, String>> _hints = <String, Map<String, String>>{
   },
   'tr': <String, String>{
     'hintFirstName': 'örn. Ali',
-    'hintLastName': 'örn. Memmedov',
+    'hintLastName': 'örn. Yılmaz',
     'hintVerifyCode': '6 haneli kod',
     'hintCurrentPassword': 'Mevcut şifreni gir',
     'hintRepeatPassword': 'Yeni şifreyi tekrar gir',
@@ -109,13 +109,13 @@ const Map<String, Map<String, String>> _hints = <String, Map<String, String>>{
     'hintPrice': 'örn. 4.50',
     'hintNotifTitle': 'örn. Bugün %20 indirim!',
     'hintNotifBody': 'Müşterilerinin göreceği metin',
-    'hintPromoTitle': 'örn. 5 kahveye 6. bedava',
+    'hintPromoTitle': 'örn. 5 kahve alana 6. bedava',
     'hintPromoSubtitle': 'örn. The Bagel Bar — her gün',
     'hintEmoji': 'örn. 🎉',
     'hintButtonText': 'örn. Kart al',
     'hintTagline': 'örn. Taze kahve ve ev tatlıları',
-    'hintAddress': 'örn. Nizami Cad. 87, Bakü',
-    'hintPhone': '+994 50 123 45 67',
+    'hintAddress': 'örn. Bağdat Cad. No: 87, İstanbul',
+    'hintPhone': '+90 532 123 45 67',
     'hintLatitude': 'örn. 40.4093',
     'hintLongitude': 'örn. 49.8671',
     'hintNfcLabel': 'örn. Kasa 1',

@@ -43,7 +43,9 @@ class QazanApp extends ConsumerWidget {
       ..invalidate(notificationInboxProvider)
       ..invalidate(unreadCountProvider);
     return MaterialApp.router(
-      title: AppVariant.isBusinessApp ? 'Qazan İşletme' : AppStrings.appName,
+      title: AppVariant.isBusinessApp
+          ? (lang == 'az' ? 'Qazan Biznes' : 'Qazan İşletme')
+          : AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),

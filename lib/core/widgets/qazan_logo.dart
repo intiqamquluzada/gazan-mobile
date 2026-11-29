@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// The Qazan brand mark — the pot of gold, cut out on a transparent
-/// background, with a soft entrance pop and a gentle idle float.
+/// The Qazan brand mark — the orange Q with the gift badge on a white
+/// rounded tile — with a soft entrance pop and a gentle idle float.
 ///
-/// The artwork is a raster (`assets/branding/qazan_mark.png`), so it reads
-/// the same on light, dark and brand-gradient surfaces. Pass `animate: false` for a static mark
+/// The artwork is a raster (`assets/branding/qazan_mark.png`, transparent
+/// corners) with a soft shadow, so it reads on light, dark and brand-gradient
+/// surfaces alike. Pass `animate: false` for a static mark
 /// (dense rows, headers that rebuild often).
 class QazanLogo extends StatefulWidget {
   const QazanLogo({
@@ -60,13 +61,25 @@ class _QazanLogoState extends State<QazanLogo> with TickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     final double s = widget.size;
-    final Widget tile = Image.asset(
-      QazanLogo.asset,
-      width: s,
-      height: s,
-      fit: BoxFit.contain,
-      filterQuality: FilterQuality.medium,
-      semanticLabel: 'Qazan',
+    final Widget tile = DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(s * 0.225),
+        boxShadow: <BoxShadow>[
+          BoxShadow(
+            color: const Color(0xFF7A2E05).withValues(alpha: 0.16),
+            blurRadius: s * 0.16,
+            offset: Offset(0, s * 0.05),
+          ),
+        ],
+      ),
+      child: Image.asset(
+        QazanLogo.asset,
+        width: s,
+        height: s,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+        semanticLabel: 'Qazan',
+      ),
     );
     if (!widget.animate) return SizedBox.square(dimension: s, child: tile);
 

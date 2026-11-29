@@ -31,16 +31,21 @@ class NfcTapFlow {
   Future<NfcTapResult?> submit({
     required String token,
     required String uid,
+    bool viaLink = false,
   }) async {
     if (_busy || _isRepeat(token)) return null;
     _busy = true;
     try {
-      final ({double lat, double lng})? loc = await quickFreshLocation();
+      // A background link read has no chip serial, so the server needs the
+      // phone's position instead — ask for permission if it was never asked.
+      final ({double lat, double lng})? loc =
+          await quickFreshLocation(askPermission: viaLink);
       final NfcTapResult result = await _ref.read(nfcRepositoryProvider).tap(
             token: token,
             tagUid: uid.isEmpty ? null : uid,
             latitude: loc?.lat,
             longitude: loc?.lng,
+            viaLink: viaLink,
           );
       _lastToken = token;
       _lastAt = DateTime.now();

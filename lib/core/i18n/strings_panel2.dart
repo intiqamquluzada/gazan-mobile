@@ -11,7 +11,7 @@ extension PanelStrings2 on S {
         'en' => '$who will get full access to the whole platform: every venue, user and coin.',
         'ru' => '$who получит полный доступ ко всей платформе: всем заведениям, пользователям и coin.',
         'tr' => '$who tüm platforma tam erişim alacak: her mekân, kullanıcı ve coin.',
-        _ => '$who bütün platformaya tam giriş alacaq: bütün məkanlar, istifadəçilər və coinlər.',
+        _ => '$who bütün platformaya tam giriş icazəsi alacaq: bütün məkanlar, istifadəçilər və coinlər.',
       };
 
   String pRoleDemoteOwnerBody(String who) => switch (lang) {
@@ -68,7 +68,7 @@ extension PanelStrings2 on S {
   // NFC.
   String get pNfcTokenTitle => _q('pNfcTokenTitle', 'Kart kodu');
   String get pNfcTokenBody => _q('pNfcTokenBody',
-      'Bu cihaz NFC yaza bilmir. Kodu kopyala və kartı Android telefonla yaz.');
+      'Bu cihaz NFC karta yaza bilmir. Kodu kopyala və kartı Android telefonla yaz.');
   String get pNfcRotateWarn => _q('pNfcRotateWarn',
       'Kartın kodu yenilənəcək. Yenidən yazılana qədər kart işləməyəcək.');
   String get pNfcRevokedContactAdmin =>
@@ -151,7 +151,7 @@ const Map<String, Map<String, String>> _panel2 = <String, Map<String, String>>{
     'pNfcTokenTitle': 'Kart kodu',
     'pNfcTokenBody': 'Bu cihaz NFC yazamıyor. Kodu kopyala ve kartı bir Android telefonla yaz.',
     'pNfcRotateWarn': 'Karta yeni kod verilecek. Yeniden yazılana kadar kart çalışmaz.',
-    'pNfcRevokedContactAdmin': 'Kart iptal edildi — yöneticiyle iletişime geç',
+    'pNfcRevokedContactAdmin': 'Kart iptal edildi — admin ile iletişime geç',
     'pCopy': 'Kopyala',
     'pCopied': 'Kopyalandı',
     'pCompanyApprovedDone': 'Mekân onaylandı',

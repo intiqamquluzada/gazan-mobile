@@ -5,10 +5,10 @@ class AppStrings {
 
   // App
   static const String appName = 'Qazan';
-  static const String appTagline = 'Hər alış-veriş bir addım yaxındır.';
+  static const String appTagline = 'Hər alış-veriş səni hədiyyəyə bir addım yaxınlaşdırır.';
 
   // Onboarding
-  static const String onboardTitle1 = 'Sevdiyin yerlərdən qazan';
+  static const String onboardTitle1 = 'Sevdiyin məkanlardan qazan';
   static const String onboardSubtitle1 =
       'Kafeləri, restoranları, salonları kəşf et — hər ziyarət sənə bonus gətirsin.';
 
@@ -24,8 +24,8 @@ class AppStrings {
   static const String continueAction = 'Davam et';
   static const String getStarted = 'Başlayaq';
   static const String iAmCustomer = 'Mən müştəriyəm';
-  static const String iAmBusiness = 'Mən biznesəm';
-  static const String customerHint = 'Sevimli yerlərimdən bonus toplamaq';
+  static const String iAmBusiness = 'Mən biznes sahibiyəm';
+  static const String customerHint = 'Sevimli məkanlarımdan bonus toplamaq';
   static const String businessHint =
       'Müştərilərimi izləmək və sadiqlik proqramı yaratmaq';
   static const String login = 'Daxil ol';

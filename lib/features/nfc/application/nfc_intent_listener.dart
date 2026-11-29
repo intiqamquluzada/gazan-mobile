@@ -70,17 +70,12 @@ class _NfcIntentListenerState extends ConsumerState<NfcIntentListener>
     unawaited(_submit(token, uid is String ? uid : ''));
   }
 
-  Future<void> _submit(String token, String uid) async {
-    final S s = ref.read(sProvider);
-    final NfcTapFlow flow = ref.read(nfcTapFlowProvider);
-    try {
-      await flow.submit(token: token, uid: uid);
-    } on ApiException catch (e) {
-      _toast(e.isNetwork ? s.nfcOfflineQueued : e.message);
-    } catch (_) {
-      _toast(s.errorTryAgain);
-    }
-  }
+  Future<void> _submit(String token, String uid) => submitCardTap(
+        flow: ref.read(nfcTapFlowProvider),
+        s: ref.read(sProvider),
+        token: token,
+        uid: uid,
+      );
 
   Future<void> _flushQueue() async {
     final S s = ref.read(sProvider);
@@ -88,13 +83,56 @@ class _NfcIntentListenerState extends ConsumerState<NfcIntentListener>
     if (sent > 0) _toast(s.nfcQueuedSent(sent));
   }
 
-  void _toast(String message) {
-    final BuildContext? context = rootNavigatorKey.currentContext;
-    if (context == null || !context.mounted) return;
-    ScaffoldMessenger.maybeOf(context)
-        ?.showSnackBar(SnackBar(content: Text(message)));
-  }
+  void _toast(String message) => _showNfcToast(message);
 
   @override
   Widget build(BuildContext context) => widget.child;
+}
+
+/// Sends a card tap that arrived outside the NFC screen (Android intent,
+/// iPhone card link) and reports a failure as a snackbar; success shows
+/// the usual celebration from [NfcTapFlow].
+Future<void> submitCardTap({
+  required NfcTapFlow flow,
+  required S s,
+  required String token,
+  String uid = '',
+  bool viaLink = false,
+}) async {
+  try {
+    await flow.submit(token: token, uid: uid, viaLink: viaLink);
+  } on ApiException catch (e) {
+    _showNfcToast(e.isNetwork ? s.nfcOfflineQueued : e.message);
+  } catch (_) {
+    _showNfcToast(s.errorTryAgain);
+  }
+}
+
+String? _lastLinkToken;
+DateTime? _lastLinkAt;
+
+/// A card link opened the app (iPhone background read → universal link).
+/// The router may evaluate the same link more than once; send it once.
+void submitCardLink(Ref ref, String token) {
+  final DateTime now = DateTime.now();
+  if (token == _lastLinkToken &&
+      _lastLinkAt != null &&
+      now.difference(_lastLinkAt!).inSeconds < 5) {
+    return;
+  }
+  _lastLinkToken = token;
+  _lastLinkAt = now;
+  unawaited(submitCardTap(
+    flow: ref.read(nfcTapFlowProvider),
+    s: ref.read(sProvider),
+    token: token,
+    viaLink: true,
+  ));
+}
+
+void _showNfcToast(String message) {
+  final BuildContext? context = rootNavigatorKey.currentContext;
+  if (context == null || !context.mounted) return;
+  ScaffoldMessenger.maybeOf(context)
+      ?.showSnackBar(SnackBar(content: Text(message)));
 }
