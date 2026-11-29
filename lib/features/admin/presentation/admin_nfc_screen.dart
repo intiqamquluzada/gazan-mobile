@@ -17,9 +17,11 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/confirm_sheet.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/error_state.dart';
-import '../../loyalty/application/loyalty_providers.dart';
-import '../../loyalty/domain/loyalty_program.dart';
+import '../../../core/nfc/nfc_reader.dart';
 import '../../nfc/data/nfc_admin_repository.dart';
+import '../../nfc/presentation/cards/nfc_card_setup_sheet.dart';
+import '../../nfc/presentation/cards/nfc_card_strings.dart';
+import '../../nfc/presentation/cards/nfc_card_ui.dart';
 import '../application/admin_providers.dart';
 import '../domain/admin_models.dart';
 
@@ -40,6 +42,14 @@ class AdminNfcScreen extends ConsumerWidget {
             icon: const Icon(Icons.arrow_back_rounded),
             onPressed: () => context.go('/admin'),
           ),
+          actions: <Widget>[
+            if (PlatformCaps.hasNfc)
+              IconButton(
+                tooltip: s.cScanCard,
+                icon: const Icon(Icons.contactless_rounded),
+                onPressed: () => _scan(context, ref),
+              ),
+          ],
           bottom: TabBar(tabs: <Widget>[
             Tab(text: s.nfcCards),
             Tab(text: s.nfcTapLog),
@@ -48,7 +58,7 @@ class AdminNfcScreen extends ConsumerWidget {
         floatingActionButton: FloatingActionButton.extended(
           onPressed: () => _newCard(context, ref),
           icon: const Icon(Icons.add_rounded),
-          label: Text(s.nfcNewCard),
+          label: Text(s.cNewCard),
         ),
         body: const TabBarView(children: <Widget>[_Inventory(), _Taps()]),
       ),
@@ -56,18 +66,59 @@ class AdminNfcScreen extends ConsumerWidget {
   }
 
   Future<void> _newCard(BuildContext context, WidgetRef ref) async {
-    final NfcCard? created = await showModalBottomSheet<NfcCard>(
+    final (NfcCard, bool)? created =
+        await showModalBottomSheet<(NfcCard, bool)>(
       context: context,
       useRootNavigator: true,
       isScrollControlled: true,
+      showDragHandle: true,
       builder: (_) => const _NewCardSheet(),
     );
     if (created == null || !context.mounted) return;
-    ProviderScope.containerOf(context, listen: false)
-        .invalidate(adminNfcCardsProvider);
-    await _writeFlow(context, created);
+    final ProviderContainer container =
+        ProviderScope.containerOf(context, listen: false);
+    container.invalidate(adminNfcCardsProvider);
+    container.read(_adminScannedProvider.notifier).state = created.$1.id;
+    await _writeFlow(context, created.$1);
+    // An earning card: pick coins / stamps right away.
+    if (created.$2 && context.mounted) {
+      await showNfcCardSetup(context, created.$1, asAdmin: true);
+    }
+  }
+
+  /// Read any card with the phone: find it in the list and open it.
+  Future<void> _scan(BuildContext context, WidgetRef ref) async {
+    final S s = ref.read(sProvider);
+    final ProviderContainer container =
+        ProviderScope.containerOf(context, listen: false);
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    messenger.showSnackBar(SnackBar(content: Text(s.cScanHint)));
+    try {
+      final NfcRead? read = await readOneNfcTag(alertMessage: s.cScanHint);
+      messenger.hideCurrentSnackBar();
+      if (read == null) return;
+      final String? token = read.token;
+      if (token == null) {
+        messenger.showSnackBar(SnackBar(content: Text(s.nfcNotOurCard)));
+        return;
+      }
+      final NfcCard card = await container
+          .read(nfcAdminRepositoryProvider)
+          .identify(token: token, asAdmin: true);
+      container.read(_adminScannedProvider.notifier).state = card.id;
+      if (context.mounted) {
+        await showNfcCardSetup(context, card, asAdmin: true);
+      }
+    } catch (e) {
+      messenger.showSnackBar(
+          SnackBar(content: Text(errorText(s, e, fallback: s.failed))));
+    }
   }
 }
+
+/// The card the admin scanned or created last, outlined in the list.
+final StateProvider<String?> _adminScannedProvider =
+    StateProvider<String?>((Ref ref) => null);
 
 /// Writes the card's token onto a blank tag (Android only). Elsewhere the
 /// token is shown so it can be written with another device.
@@ -217,6 +268,8 @@ class _WriteDialogState extends ConsumerState<_WriteDialog> {
   }
 }
 
+/// Every card, grouped by venue. Inside a venue the same groups as the
+/// owner sees: not set up → earning → gifts.
 class _Inventory extends ConsumerWidget {
   const _Inventory();
 
@@ -224,24 +277,41 @@ class _Inventory extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final S s = ref.watch(sProvider);
     final AsyncValue<List<NfcCard>> cards = ref.watch(adminNfcCardsProvider);
+    final String? scanned = ref.watch(_adminScannedProvider);
     return RefreshIndicator(
       onRefresh: () async => ref.invalidate(adminNfcCardsProvider),
       child: cards.when(
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (Object e, _) => ListView(
-            children: <Widget>[ErrorState(error: e, onRetry: () => ref.invalidate(adminNfcCardsProvider))]),
+        error: (Object e, _) => ListView(children: <Widget>[
+          ErrorState(
+              error: e, onRetry: () => ref.invalidate(adminNfcCardsProvider)),
+        ]),
         data: (List<NfcCard> list) {
-          if (list.isEmpty) {
-            return ListView(children: <Widget>[
-              EmptyState(title: s.nfcCards, icon: Icons.nfc_rounded),
-            ]);
+          final Map<String, List<NfcCard>> byVenue = <String, List<NfcCard>>{};
+          for (final NfcCard c in list) {
+            byVenue.putIfAbsent(c.companyName, () => <NfcCard>[]).add(c);
           }
-          return ListView.separated(
+          final List<String> venues = byVenue.keys.toList()..sort();
+          int rank(NfcCard c) => switch (c.purpose) {
+                NfcPurpose.unset => 0,
+                NfcPurpose.earn => 1,
+                NfcPurpose.spend => 2,
+              };
+          return ListView(
             padding: const EdgeInsets.fromLTRB(
-                AppSpacing.xl, AppSpacing.xl, AppSpacing.xl, 96),
-            itemCount: list.length,
-            separatorBuilder: (_, __) => const SizedBox(height: AppSpacing.md),
-            itemBuilder: (_, int i) => _AdminCardTile(card: list[i]),
+                AppSpacing.xl, AppSpacing.lg, AppSpacing.xl, 100),
+            children: <Widget>[
+              NfcHowItWorks(s: s, initiallyExpanded: list.isEmpty),
+              if (list.isEmpty)
+                EmptyState(title: s.nfcCards, icon: Icons.contactless_rounded),
+              for (final String venue in venues)
+                _VenueGroup(
+                  venue: venue,
+                  cards: byVenue[venue]!
+                    ..sort((NfcCard a, NfcCard b) => rank(a).compareTo(rank(b))),
+                  scanned: scanned,
+                ),
+            ],
           );
         },
       ),
@@ -249,102 +319,105 @@ class _Inventory extends ConsumerWidget {
   }
 }
 
-class _AdminCardTile extends ConsumerWidget {
-  const _AdminCardTile({required this.card});
+class _VenueGroup extends ConsumerWidget {
+  const _VenueGroup({
+    required this.venue,
+    required this.cards,
+    required this.scanned,
+  });
 
-  final NfcCard card;
+  final String venue;
+  final List<NfcCard> cards;
+  final String? scanned;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final S s = ref.watch(sProvider);
     final AppPalette p = context.palette;
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: p.surface,
-        borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: card.isActive
-              ? p.border
-              : AppColors.danger.withValues(alpha: 0.4),
+    final int earn =
+        cards.where((NfcCard c) => c.purpose == NfcPurpose.earn).length;
+    final int spend =
+        cards.where((NfcCard c) => c.purpose == NfcPurpose.spend).length;
+    final int unset =
+        cards.where((NfcCard c) => c.purpose == NfcPurpose.unset).length;
+    final bool open = cards.any((NfcCard c) => c.id == scanned);
+    return Padding(
+      padding: const EdgeInsets.only(top: AppSpacing.md),
+      child: Container(
+        decoration: BoxDecoration(
+          color: p.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadius.xl),
         ),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          Row(
+        child: Theme(
+          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          child: ExpansionTile(
+            key: PageStorageKey<String>('venue-$venue-$open'),
+            initiallyExpanded: open || unset > 0,
+            tilePadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+            childrenPadding: const EdgeInsets.fromLTRB(
+                AppSpacing.md, 0, AppSpacing.md, AppSpacing.xs),
+            leading: const Icon(Icons.storefront_rounded),
+            title: Text(venue.isEmpty ? '—' : venue, style: AppTextStyles.h3),
+            subtitle: Text(
+              <String>[
+                if (earn > 0) '${s.cEarnShort}: $earn',
+                if (spend > 0) '${s.cSpendShort}: $spend',
+                if (unset > 0) '${s.cUnsetTitle}: $unset',
+              ].join('  ·  '),
+              style: AppTextStyles.caption.copyWith(
+                  color: unset > 0 ? AppColors.dangerText : p.textSecondary),
+            ),
             children: <Widget>[
-              Expanded(
-                child: Text(card.companyName,
-                    style: AppTextStyles.body
-                        .copyWith(fontWeight: FontWeight.w700)),
-              ),
-              Text(nfcKindLabel(s, card.kind),
-                  style: AppTextStyles.caption
-                      .copyWith(color: p.textSecondary)),
+              for (final NfcCard c in cards)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: _AdminCardTile(card: c, highlight: c.id == scanned),
+                ),
             ],
           ),
-          Text(
-            card.describe(s),
-            style: AppTextStyles.bodySm.copyWith(color: p.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: 4,
-            children: <Widget>[
-              if (!card.isActive)
-                Text(nfcStatusLabel(s, card.status),
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.dangerText)),
-              if (!card.isWritten)
-                Text(s.nfcNotWritten,
-                    style: AppTextStyles.caption
-                        .copyWith(color: AppColors.dangerText)),
-              if (card.tagUid != null)
-                Text('UID ${card.tagUid}',
-                    style: AppTextStyles.caption
-                        .copyWith(color: p.textTertiary)),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.sm),
-          Row(
-            children: <Widget>[
-              TextButton.icon(
-                // A rotated token only works once written to the card, so
-                // this needs a phone that can write.
-                onPressed: !PlatformCaps.canWriteNfc
-                    ? null
-                    : () => _rotate(context, s),
-                icon: const Icon(Icons.autorenew_rounded, size: 18),
-                label: Text(s.nfcRotate),
-              ),
-              const Spacer(),
-              TextButton.icon(
-                onPressed: () => _toggleStatus(context, s),
-                icon: Icon(
-                    card.isActive
-                        ? Icons.block_rounded
-                        : Icons.lock_open_rounded,
-                    size: 18,
-                    color: card.isActive
-                        ? AppColors.dangerText
-                        : AppColors.successText),
-                label: Text(card.isActive ? s.nfcBlock : s.nfcUnblock,
-                    style: TextStyle(
-                        color: card.isActive
-                            ? AppColors.dangerText
-                            : AppColors.successText)),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-extension on _AdminCardTile {
+class _AdminCardTile extends ConsumerWidget {
+  const _AdminCardTile({required this.card, this.highlight = false});
+
+  final NfcCard card;
+  final bool highlight;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final S s = ref.watch(sProvider);
+    final AppPalette p = context.palette;
+    return NfcCardTile(
+      card: card,
+      s: s,
+      highlight: highlight,
+      onSetUp: () => showNfcCardSetup(context, card, asAdmin: true),
+      onToggle: () => _toggleStatus(context, s),
+      footer: Row(
+        children: <Widget>[
+          Expanded(
+            child: Text(
+              card.tagUid == null ? '' : 'UID ${card.tagUid}',
+              style: AppTextStyles.caption.copyWith(color: p.textTertiary),
+            ),
+          ),
+          TextButton.icon(
+            // A rotated token only works once written to the card, so
+            // this needs a phone that can write.
+            onPressed:
+                !PlatformCaps.canWriteNfc ? null : () => _rotate(context, s),
+            icon: const Icon(Icons.autorenew_rounded, size: 18),
+            label: Text(s.nfcRotate),
+          ),
+        ],
+      ),
+    );
+  }
+
   Future<void> _rotate(BuildContext context, S s) async {
     final bool ok = await showConfirmSheet(
       context,
@@ -371,6 +444,17 @@ extension on _AdminCardTile {
   }
 
   Future<void> _toggleStatus(BuildContext context, S s) async {
+    if (card.isActive) {
+      final bool ok = await showConfirmSheet(
+        context,
+        title: s.cBlockTitle,
+        body: s.cBlockBody,
+        confirmLabel: s.nfcBlock,
+        cancelLabel: s.cancel,
+        icon: Icons.block_rounded,
+      );
+      if (!ok || !context.mounted) return;
+    }
     final ProviderContainer container =
         ProviderScope.containerOf(context, listen: false);
     final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
@@ -388,7 +472,10 @@ extension on _AdminCardTile {
   }
 }
 
-/// Issue a card: venue + kind (+ campaign for stamp cards).
+/// What a new card is for, chosen before it is written.
+enum _NewPurpose { earn, spend, owner }
+
+/// Issue a card: venue → what it does → where it is → write it.
 class _NewCardSheet extends ConsumerStatefulWidget {
   const _NewCardSheet();
 
@@ -398,40 +485,44 @@ class _NewCardSheet extends ConsumerStatefulWidget {
 
 class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
   AdminCompany? _company;
-  String _kind = 'UNASSIGNED';
-  LoyaltyProgram? _program;
-  final TextEditingController _label = TextEditingController();
-  final TextEditingController _points = TextEditingController(text: '100');
+  _NewPurpose _purpose = _NewPurpose.earn;
+  final TextEditingController _place = TextEditingController();
   bool _saving = false;
 
   @override
   void dispose() {
-    _label.dispose();
-    _points.dispose();
+    _place.dispose();
     super.dispose();
   }
 
   Future<void> _save() async {
     final S s = ref.read(sProvider);
-    if (_company == null || (_kind == 'STAMP' && _program == null)) {
+    if (_company == null) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(s.selectBusiness)));
+          .showSnackBar(SnackBar(content: Text(s.cWhichVenue)));
       return;
     }
     setState(() => _saving = true);
     try {
       final NfcCard card = await ref.read(nfcAdminRepositoryProvider).create(
             companyId: _company!.id,
-            kind: _kind,
-            programId: _program?.id,
-            label: _label.text.trim().isEmpty ? null : _label.text.trim(),
-            pointsValue: int.tryParse(_points.text.trim()),
+            // Earning cards start at +100 coins; stamps / amount are set in
+            // the card's settings right after writing.
+            kind: switch (_purpose) {
+              _NewPurpose.earn => 'POINTS',
+              _NewPurpose.spend => 'SPEND',
+              _NewPurpose.owner => 'UNASSIGNED',
+            },
+            label: _place.text.trim().isEmpty ? null : _place.text.trim(),
+            pointsValue: 100,
           );
-      if (mounted) Navigator.of(context).pop(card);
+      if (mounted) {
+        Navigator.of(context).pop((card, _purpose == _NewPurpose.earn));
+      }
     } catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(errorText(s, e, fallback: s.failed))));
+        ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(errorText(s, e, fallback: s.failed))));
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -441,14 +532,57 @@ class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
   @override
   Widget build(BuildContext context) {
     final S s = ref.watch(sProvider);
+    final AppPalette p = context.palette;
     // Admin list: includes pending venues, which still need their cards.
     final List<AdminCompany> companies =
         ref.watch(adminCompanyOptionsProvider).valueOrNull ??
             const <AdminCompany>[];
-    final List<LoyaltyProgram> programs = _company == null
-        ? const <LoyaltyProgram>[]
-        : (ref.watch(programsForCompanyProvider(_company!.id)).valueOrNull ??
-            const <LoyaltyProgram>[]);
+
+    Widget option(_NewPurpose v, IconData icon, String title, String body) {
+      final bool on = _purpose == v;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Material(
+          color: on ? AppColors.caramelSoft : p.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(AppRadius.lg),
+            onTap: () => setState(() => _purpose = v),
+            child: Container(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(AppRadius.lg),
+                border: Border.all(
+                    width: on ? 2 : 1,
+                    color: on ? AppColors.action : p.border),
+              ),
+              child: Row(
+                children: <Widget>[
+                  Icon(icon, color: on ? AppColors.action : p.textSecondary),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: <Widget>[
+                        Text(title,
+                            style: AppTextStyles.body
+                                .copyWith(fontWeight: FontWeight.w700)),
+                        Text(body,
+                            style: AppTextStyles.caption
+                                .copyWith(color: p.textSecondary)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    final TextStyle stepStyle =
+        AppTextStyles.body.copyWith(fontWeight: FontWeight.w700);
 
     return AnimatedPadding(
       duration: const Duration(milliseconds: 120),
@@ -459,12 +593,14 @@ class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: <Widget>[
-            Text(s.nfcNewCard, style: AppTextStyles.h2),
+            Text(s.cNewCard, style: AppTextStyles.h2),
             const SizedBox(height: AppSpacing.lg),
+            Text('1.  ${s.cWhichVenue}', style: stepStyle),
+            const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
               initialValue: _company?.id,
               isExpanded: true,
-              decoration: InputDecoration(labelText: s.selectBusiness),
+              decoration: InputDecoration(labelText: s.cVenue),
               items: companies
                   .map((AdminCompany c) => DropdownMenuItem<String>(
                       value: c.id,
@@ -474,56 +610,51 @@ class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
                 _company = companies
                     .where((AdminCompany c) => c.id == id)
                     .firstOrNull;
-                _program = null;
               }),
             ),
+            const SizedBox(height: AppSpacing.lg),
+            Text('2.  ${s.cStepWhat}', style: stepStyle),
+            const SizedBox(height: AppSpacing.sm),
+            option(_NewPurpose.earn, Icons.add_card_rounded, s.cEarnShort,
+                s.cEarnChoiceBody),
+            option(_NewPurpose.spend, Icons.redeem_rounded, s.cSpendShort,
+                s.cSpendChoiceBody),
+            option(_NewPurpose.owner, Icons.help_outline_rounded,
+                s.cLetOwnerChoose, s.cUnsetBody),
             const SizedBox(height: AppSpacing.md),
-            SegmentedButton<String>(
-              segments: <ButtonSegment<String>>[
-                ButtonSegment<String>(
-                    value: 'UNASSIGNED', label: Text(s.nfcKindUnassigned)),
-                ButtonSegment<String>(
-                    value: 'STAMP', label: Text(s.nfcKindStamp)),
-                ButtonSegment<String>(
-                    value: 'POINTS', label: Text(s.nfcKindPoints)),
+            Text('3.  ${s.cStepWhere}', style: stepStyle),
+            const SizedBox(height: AppSpacing.sm),
+            Wrap(
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: <Widget>[
+                for (final String place in s.cQuickPlaces)
+                  ChoiceChip(
+                    label: Text(place),
+                    selected: _place.text.trim() == place,
+                    onSelected: (_) => setState(() => _place.text = place),
+                  ),
               ],
-              selected: <String>{_kind},
-              onSelectionChanged: (Set<String> v) =>
-                  setState(() => _kind = v.first),
             ),
-            const SizedBox(height: AppSpacing.md),
-            if (_kind == 'STAMP')
-              DropdownButtonFormField<LoyaltyProgram>(
-                initialValue: _program,
-                decoration: InputDecoration(labelText: s.campaigns),
-                items: programs
-                    .map((LoyaltyProgram p) =>
-                        DropdownMenuItem<LoyaltyProgram>(
-                            value: p, child: Text(p.title)))
-                    .toList(),
-                onChanged: (LoyaltyProgram? p) => setState(() => _program = p),
-              )
-            else if (_kind == 'POINTS')
-              TextField(
-                controller: _points,
-                keyboardType: TextInputType.number,
-                decoration: InputDecoration(hintText: s.hintNumber, labelText: s.nfcPointsPerTap),
-              ),
-            const SizedBox(height: AppSpacing.md),
+            const SizedBox(height: AppSpacing.sm),
             TextField(
-              controller: _label,
+              controller: _place,
               decoration: InputDecoration(
-                  labelText: s.name, hintText: s.nfcLabelHint),
+                hintText: s.cWhereHint,
+                prefixIcon: const Icon(Icons.place_outlined),
+              ),
+              onChanged: (_) => setState(() {}),
             ),
             const SizedBox(height: AppSpacing.xl),
-            FilledButton(
+            FilledButton.icon(
               onPressed: _saving ? null : _save,
-              child: _saving
+              icon: const Icon(Icons.contactless_rounded),
+              label: _saving
                   ? const SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(strokeWidth: 2))
-                  : Text(s.nfcWriteCard),
+                  : Text(s.cCreateAndWrite),
             ),
           ],
         ),
@@ -551,6 +682,11 @@ class _TapsState extends ConsumerState<_Taps> {
   Widget build(BuildContext context) {
     final S s = ref.watch(sProvider);
     final AppPalette p = context.palette;
+    final Map<String?, NfcCard> cardsById = <String?, NfcCard>{
+      for (final NfcCard c
+          in ref.watch(adminNfcCardsProvider).valueOrNull ?? const <NfcCard>[])
+        c.id: c,
+    };
     return Column(
       children: <Widget>[
         Padding(
@@ -594,6 +730,7 @@ class _TapsState extends ConsumerState<_Taps> {
                     const Divider(height: AppSpacing.lg),
                 itemBuilder: (_, int i) {
                   final NfcTapLog t = list[i];
+                  final NfcCard? card = cardsById[t.tagId];
                   return Row(
                     children: <Widget>[
                       Icon(
@@ -610,13 +747,20 @@ class _TapsState extends ConsumerState<_Taps> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: <Widget>[
-                            Text(nfcResultLabel(s, t.result),
+                            Text(
+                                !t.accepted
+                                    ? nfcResultLabel(s, t.result)
+                                    : t.stampsDelta > 0
+                                        ? '+${t.stampsDelta} ${s.stampWord}'
+                                        : t.pointsDelta > 0
+                                            ? '+${t.pointsDelta} ${s.coinLabel}'
+                                            : s.cTapSpend,
                                 style: AppTextStyles.body
                                     .copyWith(fontWeight: FontWeight.w600)),
                             Text(
                               <String>[
-                                if (t.pointsDelta > 0) '+${t.pointsDelta}',
-                                if (t.stampsDelta > 0) '+${t.stampsDelta} ●',
+                                if (card != null)
+                                  '${card.companyName} · ${card.title(s)}',
                                 if (t.distanceM != null) '${t.distanceM} m',
                                 if (t.note != null) t.note!,
                                 if (t.createdAt != null) _stamp(t.createdAt!),
