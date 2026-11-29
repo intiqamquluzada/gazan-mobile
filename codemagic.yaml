@@ -4,9 +4,10 @@
 # One-time setup in Codemagic (Team settings):
 #  - Integrations → App Store Connect: add the API key, name it "Qazan API key"
 #    (Issuer 68accc73-9225-4e19-a192-14158159bdcd, Key ID K53J7KTJ55, the .p8).
-#  - Code signing identities → iOS certificates: generate (or upload) an
-#    Apple Distribution certificate. Ad-hoc profiles are created from it and
-#    cover every iPhone registered in the Apple Developer account.
+#  - Environment variable CERTIFICATE_PRIVATE_KEY (group install_upload,
+#    secret): an RSA private key (PEM). The first build creates an Apple
+#    Distribution certificate for it; every build makes a fresh ad-hoc
+#    profile covering every iPhone registered in the Apple Developer account.
 #  - Code signing identities → Android keystores: upload the upload keystore,
 #    reference name "qazan_upload".
 #  - Environment variables, group "install_upload" (both secret):
@@ -24,9 +25,6 @@ workflows:
       flutter: stable
       xcode: latest
       cocoapods: default
-      ios_signing:
-        distribution_type: ad_hoc
-        bundle_identifier: az.qazan.app
       groups:
         - install_upload
     scripts:
@@ -38,6 +36,15 @@ workflows:
           cd ios && pod install --repo-update
       - name: Signing profiles
         script: |
+          # A fresh ad-hoc profile is made on every build, so it always holds
+          # every iPhone registered in the Apple Developer account. The
+          # certificate is the one whose private key is CERTIFICATE_PRIVATE_KEY
+          # (created on the first run if Apple has none for it).
+          keychain initialize
+          app-store-connect fetch-signing-files az.qazan.app \
+            --type IOS_APP_ADHOC --create \
+            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY
+          keychain add-certificates
           xcode-project use-profiles
           # The ad-hoc profile lists every iPhone registered in the Apple
           # Developer account; print them so the build log shows who can install.
