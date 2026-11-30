@@ -89,6 +89,8 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(find.text('Pulsuz qəhvə'), findsOneWidget);
-    expect(find.byType(FilledButton), findsNWidgets(2));
+    // Each ready gift has its own "Ver" (hand over) button in the window.
+    expect(find.text('Ver'), findsNWidgets(2));
+    expect(find.text('Bitir'), findsOneWidget);
   });
 }
