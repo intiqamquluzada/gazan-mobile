@@ -4,7 +4,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/i18n/strings.dart';
-import '../../../core/i18n/strings_panel2.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
@@ -12,23 +11,29 @@ import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/avatar.dart';
 import '../application/panel_providers.dart';
 import '../domain/panel_models.dart';
+import 'till_strings.dart';
 
-/// The customer's window at the till: who they are, what they have, and a
-/// button per reward for the cashier to mark it used.
+/// The customer's window at the till. One NFC card per venue: the customer
+/// taps it, this window opens, and the cashier does everything here —
+/// stamps for any campaign, coins, ready gifts, catalog items for coins.
 Future<void> showSpendCustomerWindow(
   BuildContext context,
   SpendSession session,
 ) {
+  final bool wide = MediaQuery.sizeOf(context).width >= 720;
+  final Widget body = _CustomerWindow(session: session);
   return showDialog<void>(
     context: context,
     useRootNavigator: true,
     barrierDismissible: false,
-    builder: (_) => Dialog(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 560, maxHeight: 680),
-        child: _CustomerWindow(session: session),
-      ),
-    ),
+    builder: (_) => wide
+        ? Dialog(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680, maxHeight: 860),
+              child: body,
+            ),
+          )
+        : Dialog.fullscreen(child: SafeArea(child: body)),
   );
 }
 
@@ -42,22 +47,21 @@ class _CustomerWindow extends ConsumerStatefulWidget {
 }
 
 class _CustomerWindowState extends ConsumerState<_CustomerWindow> {
+  static const List<int> _coinPresets = <int>[50, 100, 200, 500];
+
   late SpendSession _session = widget.session;
-  String? _busyId;
+  String? _busy;
   bool _closing = false;
   String? _error;
-  final List<String> _used = <String>[];
+  final TextEditingController _amount = TextEditingController();
 
   /// Re-reads the open sessions so the window follows what happens elsewhere
-  /// (another till served the customer, or the session timed out).
+  /// (another till served the customer, or the window timed out).
   Timer? _poll;
   bool _polling = false;
-
-  /// Set once the session left the open list; the window closes shortly after.
   bool _gone = false;
   bool _popped = false;
 
-  /// Pops the window exactly once, whichever path gets here first.
   void _dismiss() {
     if (_popped || !mounted) return;
     _popped = true;
@@ -73,19 +77,19 @@ class _CustomerWindowState extends ConsumerState<_CustomerWindow> {
   @override
   void dispose() {
     _poll?.cancel();
+    _amount.dispose();
     super.dispose();
   }
 
   Future<void> _refresh() async {
-    if (_polling || _closing || _gone || _busyId != null) return;
+    if (_polling || _closing || _gone || _busy != null) return;
     _polling = true;
     try {
       final List<SpendSession> open =
           await ref.read(panelRepositoryProvider).openSpendSessions();
-      if (!mounted || _closing || _gone || _busyId != null) return;
-      final SpendSession? fresh = open
-          .where((SpendSession x) => x.id == _session.id)
-          .firstOrNull;
+      if (!mounted || _closing || _gone || _busy != null) return;
+      final SpendSession? fresh =
+          open.where((SpendSession x) => x.id == _session.id).firstOrNull;
       if (fresh != null) {
         setState(() => _session = fresh);
         return;
@@ -101,24 +105,22 @@ class _CustomerWindowState extends ConsumerState<_CustomerWindow> {
     }
   }
 
-  Future<void> _use(SpendReward r) async {
+  /// Runs one cashier action; [key] marks which button shows the spinner.
+  Future<void> _act(String key, Future<SpendSession> Function() call) async {
+    if (_busy != null || _gone) return;
     setState(() {
-      _busyId = r.id;
+      _busy = key;
       _error = null;
     });
     try {
-      final SpendSession updated = await ref
-          .read(panelRepositoryProvider)
-          .useReward(_session.id, kind: r.kind, rewardId: r.id);
-      if (!mounted) return;
-      setState(() {
-        _session = updated;
-        _used.add(r.title);
-      });
+      final SpendSession updated = await call();
+      if (mounted) setState(() => _session = updated);
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
+    } catch (_) {
+      if (mounted) setState(() => _error = ref.read(sProvider).errorTryAgain);
     } finally {
-      if (mounted) setState(() => _busyId = null);
+      if (mounted) setState(() => _busy = null);
     }
   }
 
@@ -133,7 +135,7 @@ class _CustomerWindowState extends ConsumerState<_CustomerWindow> {
     try {
       await ref.read(panelRepositoryProvider).closeSession(_session.id);
     } catch (_) {
-      // An expired session has nothing left to close; a network failure
+      // An expired window has nothing left to close; a network failure
       // must not trap the cashier in the window either.
     }
     _dismiss();
@@ -144,154 +146,391 @@ class _CustomerWindowState extends ConsumerState<_CustomerWindow> {
     final S s = ref.watch(sProvider);
     final AppPalette p = context.palette;
     final SpendSession c = _session;
-    // Android back goes through the same path as the Close button, so the
-    // session is closed on the server rather than left hanging.
+    final repo = ref.read(panelRepositoryProvider);
+    final int minutesLeft = c.expiresAt == null
+        ? 0
+        : c.expiresAt!.difference(DateTime.now()).inMinutes.clamp(0, 99);
+
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (bool didPop, Object? _) {
         if (!didPop) _close();
       },
-      child: Padding(
-      padding: const EdgeInsets.all(AppSpacing.xl),
       child: Column(
-        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: <Widget>[
-          Row(
-            children: <Widget>[
-              Avatar(name: c.customerName, imageUrl: c.avatarUrl, size: 56),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+          // ── Who ──
+          Container(
+            padding: const EdgeInsets.fromLTRB(
+                AppSpacing.xl, AppSpacing.lg, AppSpacing.lg, AppSpacing.lg),
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(colors: AppColors.actionGradient),
+              borderRadius: BorderRadius.circular(AppRadius.lg),
+            ),
+            margin: const EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: <Widget>[
+                Avatar(name: c.customerName, imageUrl: c.avatarUrl, size: 52),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(s.tTitle,
+                          style: AppTextStyles.caption
+                              .copyWith(color: AppColors.onDark)),
+                      Text(c.customerName,
+                          style: AppTextStyles.h2
+                              .copyWith(color: AppColors.onDark)),
+                      if (c.customerPhone != null)
+                        Text(c.customerPhone!,
+                            style: AppTextStyles.bodySm
+                                .copyWith(color: AppColors.onDark)),
+                    ],
+                  ),
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
                   children: <Widget>[
-                    Text(c.customerName, style: AppTextStyles.h2),
-                    if (c.customerPhone != null)
-                      Text(c.customerPhone!,
-                          style: AppTextStyles.bodySm
-                              .copyWith(color: p.textSecondary)),
+                    Text('${c.coinBalance}',
+                        style: AppTextStyles.h1
+                            .copyWith(color: AppColors.onDark, height: 1)),
+                    Text(s.coinLabel,
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.onDark)),
+                    const SizedBox(height: 4),
+                    Text(s.tTimeLeft(minutesLeft),
+                        style: AppTextStyles.caption
+                            .copyWith(color: AppColors.onDark)),
                   ],
                 ),
-              ),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: <Widget>[
-                  Text('${c.coinBalance}', style: AppTextStyles.h2),
-                  Text(s.coinLabel, style: AppTextStyles.caption),
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppSpacing.lg),
-          Flexible(
+          Expanded(
             child: ListView(
-              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               children: <Widget>[
-                if (c.cards.isNotEmpty) ...<Widget>[
-                  Text(s.cashierCards, style: AppTextStyles.overline),
-                  const SizedBox(height: AppSpacing.sm),
-                  for (final SpendCard card in c.cards)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                      child: Row(
-                        children: <Widget>[
-                          Expanded(
-                            child: Text(card.programTitle,
-                                style: AppTextStyles.body),
-                          ),
-                          Text('${card.stamps}/${card.stampsRequired}',
-                              style: AppTextStyles.bodySm.copyWith(
-                                  fontWeight: FontWeight.w700)),
-                        ],
-                      ),
-                    ),
-                  const SizedBox(height: AppSpacing.md),
-                ],
-                Text(s.cashierRewards, style: AppTextStyles.overline),
-                const SizedBox(height: AppSpacing.sm),
-                if (c.rewards.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(s.cashierNoRewardsLeft,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.body),
-                  ),
-                for (final SpendReward r in c.rewards)
-                  Container(
-                    margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: p.surfaceMuted,
-                      borderRadius: BorderRadius.circular(AppRadius.lg),
-                    ),
-                    child: Row(
+                // ── Stamps ──
+                _Section(icon: Icons.approval_rounded, title: s.tStamps),
+                if (c.programs.isEmpty) _Hint(s.tNoPrograms),
+                for (final SpendProgram pr in c.programs)
+                  _Box(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
-                        Icon(Icons.card_giftcard_rounded,
-                            color: AppColors.caramel),
-                        const SizedBox(width: AppSpacing.md),
-                        Expanded(
-                          child: Text(
-                            r.kind == 'COIN' && r.coinCost > 0
-                                ? '${r.title} · ${r.coinCost} ${s.coinLabel}'
-                                : r.title,
-                            style: AppTextStyles.body,
+                        Row(
+                          children: <Widget>[
+                            Expanded(
+                              child: Text(pr.title,
+                                  style: AppTextStyles.body
+                                      .copyWith(fontWeight: FontWeight.w700)),
+                            ),
+                            Text('${pr.stamps}/${pr.stampsRequired}',
+                                style: AppTextStyles.h3
+                                    .copyWith(color: AppColors.action)),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(AppRadius.full),
+                          child: LinearProgressIndicator(
+                            minHeight: 8,
+                            value: pr.stampsRequired == 0
+                                ? 0
+                                : pr.stamps / pr.stampsRequired,
+                            backgroundColor: p.surfaceMuted,
+                            color: AppColors.action,
                           ),
                         ),
-                        if (_busyId == r.id)
-                          const SizedBox(
-                            width: 20,
-                            height: 20,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        else
-                          FilledButton(
-                            style: FilledButton.styleFrom(minimumSize: const Size(0, 44)),
-                            onPressed: _busyId == null && !_gone
-                                ? () => _use(r)
-                                : null,
-                            child: Text(s.markUsed),
-                          ),
+                        if (pr.rewardsAvailable > 0) ...<Widget>[
+                          const SizedBox(height: AppSpacing.sm),
+                          Text(
+                              s.tGiftReady(pr.rewardTitle ?? pr.title),
+                              style: AppTextStyles.bodySm.copyWith(
+                                  color: AppColors.successText,
+                                  fontWeight: FontWeight.w700)),
+                        ],
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: <Widget>[
+                            for (final int n in const <int>[1, 2, 3]) ...<Widget>[
+                              Expanded(
+                                child: _ActionButton(
+                                  label: '+$n',
+                                  busy: _busy == 'st-${pr.id}-$n',
+                                  primary: n == 1,
+                                  onPressed: () => _act('st-${pr.id}-$n',
+                                      () => repo.stamp(c.id,
+                                          programId: pr.id, count: n)),
+                                ),
+                              ),
+                              if (n < 3) const SizedBox(width: AppSpacing.sm),
+                            ],
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                for (final String t in _used)
+
+                // ── Coins ──
+                _Section(icon: Icons.toll_rounded, title: s.tCoins),
+                _Box(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: <Widget>[
+                      Wrap(
+                        spacing: AppSpacing.sm,
+                        runSpacing: AppSpacing.sm,
+                        children: <Widget>[
+                          for (final int n in _coinPresets)
+                            SizedBox(
+                              width: 92,
+                              child: _ActionButton(
+                                label: '+$n',
+                                busy: _busy == 'co-$n',
+                                onPressed: () => _act(
+                                    'co-$n', () => repo.addCoins(c.id, n)),
+                              ),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: <Widget>[
+                          Expanded(
+                            child: TextField(
+                              controller: _amount,
+                              keyboardType: TextInputType.number,
+                              decoration: InputDecoration(
+                                isDense: true,
+                                hintText: s.tCoinsHint,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          _ActionButton(
+                            label: s.tAdd,
+                            primary: true,
+                            busy: _busy == 'co-x',
+                            onPressed: () {
+                              final int? n = int.tryParse(_amount.text.trim());
+                              if (n == null || n <= 0) return;
+                              _act('co-x', () async {
+                                final SpendSession r =
+                                    await repo.addCoins(c.id, n);
+                                _amount.clear();
+                                return r;
+                              });
+                            },
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                // ── Ready gifts ──
+                _Section(icon: Icons.redeem_rounded, title: s.tGifts),
+                if (c.rewards.isEmpty) _Hint(s.tNoGifts),
+                for (final SpendReward r in c.rewards)
+                  _Box(
+                    child: Row(
+                      children: <Widget>[
+                        Icon(Icons.card_giftcard_rounded,
+                            color: AppColors.action),
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Text(r.title,
+                              style: AppTextStyles.body
+                                  .copyWith(fontWeight: FontWeight.w600)),
+                        ),
+                        _ActionButton(
+                          label: s.tHandOver,
+                          primary: true,
+                          busy: _busy == 'use-${r.id}',
+                          onPressed: () => _act('use-${r.id}',
+                              () => repo.useReward(c.id,
+                                  kind: r.kind, rewardId: r.id)),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // ── Catalog for coins ──
+                _Section(icon: Icons.storefront_rounded, title: s.tCatalog),
+                if (c.catalog.isEmpty) _Hint(s.tNoCatalog),
+                for (final SpendCatalogItem item in c.catalog)
+                  _Box(
+                    child: Row(
+                      children: <Widget>[
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              Text(item.title,
+                                  style: AppTextStyles.body
+                                      .copyWith(fontWeight: FontWeight.w600)),
+                              Text(
+                                item.coinCost <= c.coinBalance
+                                    ? s.tCost(item.coinCost)
+                                    : '${s.tCost(item.coinCost)} · ${s.tNeedMore(item.coinCost - c.coinBalance)}',
+                                style: AppTextStyles.caption.copyWith(
+                                    color: item.coinCost <= c.coinBalance
+                                        ? p.textSecondary
+                                        : AppColors.dangerText),
+                              ),
+                            ],
+                          ),
+                        ),
+                        _ActionButton(
+                          label: s.tTake,
+                          busy: _busy == 'buy-${item.id}',
+                          onPressed: item.coinCost <= c.coinBalance
+                              ? () => _act('buy-${item.id}',
+                                  () => repo.buyForCoins(c.id, item.id))
+                              : null,
+                        ),
+                      ],
+                    ),
+                  ),
+
+                // ── This visit ──
+                _Section(icon: Icons.receipt_long_rounded, title: s.tVisit),
+                if (c.events.isEmpty) _Hint(s.tNothingYet),
+                for (final SpendEvent e in c.events)
                   Padding(
-                    padding: const EdgeInsets.only(top: AppSpacing.xs),
+                    padding: const EdgeInsets.only(bottom: AppSpacing.xs),
                     child: Row(
                       children: <Widget>[
                         const Icon(Icons.check_circle_rounded,
                             size: 18, color: AppColors.success),
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
-                          child: Text(t, style: AppTextStyles.bodySm),
+                          child: Text(tillEventText(s, e),
+                              style: AppTextStyles.bodySm),
                         ),
                       ],
                     ),
                   ),
+                const SizedBox(height: AppSpacing.lg),
               ],
             ),
           ),
-          if (_gone) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            Text(s.pSpendSessionGone,
+          if (_gone || _error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              child: Text(
+                _gone ? s.tGone : _error!,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.bodySm
-                    .copyWith(fontWeight: FontWeight.w700)),
-          ],
-          if (_error != null) ...<Widget>[
-            const SizedBox(height: AppSpacing.sm),
-            Text(_error!,
-                style: AppTextStyles.bodySm
-                    .copyWith(color: AppColors.dangerText)),
-          ],
-          const SizedBox(height: AppSpacing.lg),
-          OutlinedButton(
-            onPressed: _closing ? null : _close,
-            child: Text(s.close),
+                style: AppTextStyles.bodySm.copyWith(
+                    color: _gone ? p.textPrimary : AppColors.dangerText,
+                    fontWeight: FontWeight.w600),
+              ),
+            ),
+          Padding(
+            padding: const EdgeInsets.all(AppSpacing.lg),
+            child: FilledButton.icon(
+              onPressed: _closing ? null : _close,
+              icon: const Icon(Icons.check_rounded),
+              label: Text(s.tDone),
+            ),
           ),
         ],
       ),
-      ),
     );
+  }
+}
+
+/// One line of the visit log, for the till and the customer's phone.
+String tillEventText(S s, SpendEvent e) => switch (e.kind) {
+      'STAMP' => s.tEvStamp(e.amount, e.title),
+      'COINS' => s.tEvCoins(e.amount),
+      'USE' => s.tEvUse(e.title),
+      'BUY' => s.tEvBuy(e.title, e.amount),
+      _ => e.title,
+    };
+
+class _Section extends StatelessWidget {
+  const _Section({required this.icon, required this.title});
+
+  final IconData icon;
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: AppSpacing.lg, bottom: AppSpacing.sm),
+        child: Row(
+          children: <Widget>[
+            Icon(icon, size: 20, color: AppColors.action),
+            const SizedBox(width: AppSpacing.sm),
+            Text(title, style: AppTextStyles.h3),
+          ],
+        ),
+      );
+}
+
+class _Box extends StatelessWidget {
+  const _Box({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppPalette p = context.palette;
+    return Container(
+      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: p.surface,
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: p.border),
+      ),
+      child: child,
+    );
+  }
+}
+
+class _Hint extends StatelessWidget {
+  const _Hint(this.text);
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+        child: Text(text,
+            style: AppTextStyles.bodySm
+                .copyWith(color: context.palette.textSecondary)),
+      );
+}
+
+class _ActionButton extends StatelessWidget {
+  const _ActionButton({
+    required this.label,
+    required this.onPressed,
+    this.busy = false,
+    this.primary = false,
+  });
+
+  final String label;
+  final VoidCallback? onPressed;
+  final bool busy;
+  final bool primary;
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget child = busy
+        ? const SizedBox(
+            width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
+        : Text(label, style: const TextStyle(fontWeight: FontWeight.w700));
+    final ButtonStyle size = ButtonStyle(
+      minimumSize: WidgetStateProperty.all(const Size(64, 46)),
+    );
+    return primary
+        ? FilledButton(
+            style: size, onPressed: busy ? null : onPressed, child: child)
+        : OutlinedButton(
+            style: size, onPressed: busy ? null : onPressed, child: child);
   }
 }

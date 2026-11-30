@@ -508,16 +508,12 @@ class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
             companyId: _company!.id,
             // Earning cards start at +100 coins; stamps / amount are set in
             // the card's settings right after writing.
-            kind: switch (_purpose) {
-              _NewPurpose.earn => 'POINTS',
-              _NewPurpose.spend => 'SPEND',
-              _NewPurpose.owner => 'UNASSIGNED',
-            },
+            kind: 'SPEND',
             label: _place.text.trim().isEmpty ? null : _place.text.trim(),
             pointsValue: 100,
           );
       if (mounted) {
-        Navigator.of(context).pop((card, _purpose == _NewPurpose.earn));
+        Navigator.of(context).pop((card, false));
       }
     } catch (e) {
       if (mounted) {
@@ -613,16 +609,7 @@ class _NewCardSheetState extends ConsumerState<_NewCardSheet> {
               }),
             ),
             const SizedBox(height: AppSpacing.lg),
-            Text('2.  ${s.cStepWhat}', style: stepStyle),
-            const SizedBox(height: AppSpacing.sm),
-            option(_NewPurpose.earn, Icons.add_card_rounded, s.cEarnShort,
-                s.cEarnChoiceBody),
-            option(_NewPurpose.spend, Icons.redeem_rounded, s.cSpendShort,
-                s.cSpendChoiceBody),
-            option(_NewPurpose.owner, Icons.help_outline_rounded,
-                s.cLetOwnerChoose, s.cUnsetBody),
-            const SizedBox(height: AppSpacing.md),
-            Text('3.  ${s.cStepWhere}', style: stepStyle),
+            Text('2.  ${s.cStepWhere}', style: stepStyle),
             const SizedBox(height: AppSpacing.sm),
             Wrap(
               spacing: AppSpacing.sm,

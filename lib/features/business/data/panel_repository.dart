@@ -29,6 +29,31 @@ class PanelRepository {
     return SpendSession.fromJson(json);
   }
 
+  Future<SpendSession> stamp(String sessionId,
+      {required String programId, int count = 1}) async {
+    final Map<String, dynamic> json = await _api.post<Map<String, dynamic>>(
+      '/api/v1/business/spend-sessions/$sessionId/stamps',
+      body: <String, dynamic>{'programId': programId, 'count': count},
+    );
+    return SpendSession.fromJson(json);
+  }
+
+  Future<SpendSession> addCoins(String sessionId, int amount) async {
+    final Map<String, dynamic> json = await _api.post<Map<String, dynamic>>(
+      '/api/v1/business/spend-sessions/$sessionId/coins',
+      body: <String, dynamic>{'amount': amount},
+    );
+    return SpendSession.fromJson(json);
+  }
+
+  Future<SpendSession> buyForCoins(String sessionId, String coinRewardId) async {
+    final Map<String, dynamic> json = await _api.post<Map<String, dynamic>>(
+      '/api/v1/business/spend-sessions/$sessionId/buy',
+      body: <String, dynamic>{'coinRewardId': coinRewardId},
+    );
+    return SpendSession.fromJson(json);
+  }
+
   Future<void> closeSession(String sessionId) => _api
       .post<dynamic>('/api/v1/business/spend-sessions/$sessionId/close');
 

@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../business/domain/panel_models.dart';
+import '../../business/presentation/spend_customer_window.dart' show tillEventText;
+import '../../business/presentation/till_strings.dart';
 import '../../../core/i18n/strings.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/theme/app_colors.dart';
@@ -28,6 +31,7 @@ class SpendWaitingScreen extends ConsumerStatefulWidget {
 class _SpendWaitingState extends ConsumerState<SpendWaitingScreen> {
   Timer? _timer;
   SpendStatus? _status;
+  int _eventCount = 0;
   String? _error;
   int _celebrated = 0;
   bool _initialised = false;
@@ -58,6 +62,14 @@ class _SpendWaitingState extends ConsumerState<SpendWaitingScreen> {
       if (!mounted) return;
       final bool newlyUsed =
           _initialised && st.usedTitles.length > _celebrated;
+      // The cashier added stamps or coins: refresh the cards and balances.
+      if (st.events.length != _eventCount) {
+        _eventCount = st.events.length;
+        ref
+          ..invalidate(coinSummaryProvider)
+          ..invalidate(myCardsProvider)
+          ..invalidate(myActiveRewardsProvider);
+      }
       setState(() {
         _status = st;
         _error = null;
@@ -105,7 +117,7 @@ class _SpendWaitingState extends ConsumerState<SpendWaitingScreen> {
     final AppPalette p = context.palette;
     final SpendStatus? st = _status;
     return Scaffold(
-      appBar: AppBar(title: Text(s.spendWaitingTitle)),
+      appBar: AppBar(title: Text(s.tWaitTitle)),
       body: st == null
           ? Center(
               child: _error == null
@@ -131,7 +143,7 @@ class _SpendWaitingState extends ConsumerState<SpendWaitingScreen> {
                 const SizedBox(height: AppSpacing.lg),
                 Text(
                   st.isOpen
-                      ? s.spendWaitingBody
+                      ? s.tWaitBody
                       : st.isExpired
                           ? s.spendExpiredTitle
                           : s.spendFinished,
@@ -150,18 +162,18 @@ class _SpendWaitingState extends ConsumerState<SpendWaitingScreen> {
                     style: AppTextStyles.body
                         .copyWith(color: p.textSecondary)),
                 const SizedBox(height: AppSpacing.xxl),
+                if (st.events.isNotEmpty) ...<Widget>[
+                  Text(s.tVisit, style: AppTextStyles.h3),
+                  const SizedBox(height: AppSpacing.md),
+                  for (final SpendEvent e in st.events)
+                    _Row(icon: Icons.check_rounded, title: tillEventText(s, e)),
+                  const SizedBox(height: AppSpacing.lg),
+                ],
                 if (st.rewards.isNotEmpty) ...<Widget>[
                   Text(s.spendYourRewards, style: AppTextStyles.h3),
                   const SizedBox(height: AppSpacing.md),
                   for (final String title in st.rewards)
                     _Row(icon: Icons.card_giftcard_rounded, title: title),
-                ],
-                if (st.usedTitles.isNotEmpty) ...<Widget>[
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(s.spendUsedNow, style: AppTextStyles.h3),
-                  const SizedBox(height: AppSpacing.md),
-                  for (final String title in st.usedTitles)
-                    _Row(icon: Icons.check_rounded, title: title),
                 ],
                 if (!st.isOpen) ...<Widget>[
                   const SizedBox(height: AppSpacing.xl),

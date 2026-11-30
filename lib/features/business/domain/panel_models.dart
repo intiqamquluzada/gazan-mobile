@@ -62,6 +62,9 @@ class SpendSession {
     required this.coinBalance,
     required this.cards,
     required this.rewards,
+    this.programs = const <SpendProgram>[],
+    this.catalog = const <SpendCatalogItem>[],
+    this.events = const <SpendEvent>[],
     this.customerPhone,
     this.avatarUrl,
     this.createdAt,
@@ -76,6 +79,9 @@ class SpendSession {
   final int coinBalance;
   final List<SpendCard> cards;
   final List<SpendReward> rewards;
+  final List<SpendProgram> programs;
+  final List<SpendCatalogItem> catalog;
+  final List<SpendEvent> events;
   final DateTime? createdAt;
   final DateTime? expiresAt;
 
@@ -88,8 +94,80 @@ class SpendSession {
         coinBalance: _int(j['coinBalance']),
         cards: _maps(j['cards']).map(SpendCard.fromJson).toList(),
         rewards: _maps(j['rewards']).map(SpendReward.fromJson).toList(),
+        programs: _maps(j['programs']).map(SpendProgram.fromJson).toList(),
+        catalog: _maps(j['catalog']).map(SpendCatalogItem.fromJson).toList(),
+        events: _maps(j['events']).map(SpendEvent.fromJson).toList(),
         createdAt: _date(j['createdAt']),
         expiresAt: _date(j['expiresAt']),
+      );
+}
+
+/// A stamp campaign of the venue with this customer's progress.
+class SpendProgram {
+  const SpendProgram({
+    required this.id,
+    required this.title,
+    required this.stamps,
+    required this.stampsRequired,
+    required this.rewardsAvailable,
+    this.rewardTitle,
+  });
+
+  final String id;
+  final String title;
+  final int stamps;
+  final int stampsRequired;
+  final int rewardsAvailable;
+  final String? rewardTitle;
+
+  factory SpendProgram.fromJson(Map<String, dynamic> j) => SpendProgram(
+        id: j['id'] as String,
+        title: (j['title'] as String?) ?? '',
+        stamps: _int(j['stamps']),
+        stampsRequired: _int(j['stampsRequired']),
+        rewardsAvailable: _int(j['rewardsAvailable']),
+        rewardTitle: j['rewardTitle'] as String?,
+      );
+}
+
+/// Something the customer can take for coins at the till.
+class SpendCatalogItem {
+  const SpendCatalogItem({
+    required this.id,
+    required this.title,
+    required this.coinCost,
+  });
+
+  final String id;
+  final String title;
+  final int coinCost;
+
+  factory SpendCatalogItem.fromJson(Map<String, dynamic> j) => SpendCatalogItem(
+        id: j['id'] as String,
+        title: (j['title'] as String?) ?? '',
+        coinCost: _int(j['coinCost']),
+      );
+}
+
+/// One thing done in this visit: STAMP | COINS | USE | BUY.
+class SpendEvent {
+  const SpendEvent({
+    required this.kind,
+    required this.title,
+    required this.amount,
+    this.at,
+  });
+
+  final String kind;
+  final String title;
+  final int amount;
+  final DateTime? at;
+
+  factory SpendEvent.fromJson(Map<String, dynamic> j) => SpendEvent(
+        kind: (j['kind'] as String?) ?? '',
+        title: (j['title'] as String?) ?? '',
+        amount: _int(j['amount']),
+        at: _date(j['at']),
       );
 }
 

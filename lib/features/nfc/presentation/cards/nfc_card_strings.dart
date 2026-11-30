@@ -8,17 +8,17 @@ extension NfcCardStrings on S {
   // How it works.
   String get cHowTitle => _c('howTitle', 'Kartlar necə işləyir');
   String get cHowEarn => _c('howEarn',
-      'Qazandıran kart: müştəri telefonunu toxundurur, möhür və ya coin qazanır.');
+      '1. Müştəri telefonunu kassadakı Qazan kartına toxundurur.');
   String get cHowSpend => _c('howSpend',
-      'Hədiyyə kartı: müştəri toxundurur, kassada onun hədiyyələri və coinləri açılır.');
+      '2. Kassa ekranında onun pəncərəsi açılır: möhür, coin və hədiyyələri oradan əlavə edirsən.');
   String get cHowPlace => _c('howPlace',
-      'Kartı kassaya yapışdır və ona ad ver (məs. «Kassa 1») ki, harada olduğu bilinsin.');
+      'Hər məkanda bir kart kifayətdir. Kartı kassaya yapışdır və adını yaz (məs. «Kassa 1»).');
 
   // Purposes.
   String get cEarnShort => _c('earnShort', 'Qazandırır');
   String get cSpendShort => _c('spendShort', 'Hədiyyə açır');
   String get cEarnTitle => _c('earnTitle', 'Qazandıran kartlar');
-  String get cSpendTitle => _c('spendTitle', 'Hədiyyə kartları');
+  String get cSpendTitle => _c('spendTitle', 'Kassa kartları');
   String get cUnsetTitle => _c('unsetTitle', 'Ayarlanmamış kartlar');
   String get cUnsetBody =>
       _c('unsetBody', 'Bu kart hələ heç nə etmir — ayarla.');
@@ -35,7 +35,7 @@ extension NfcCardStrings on S {
           .replaceAll('{n}', '$n')
           .replaceAll('{c}', campaign);
   String get cDoesSpend =>
-      _c('doesSpend', 'Müştərinin hədiyyələrini kassada açır');
+      _c('doesSpend', 'Toxunanda müştərinin pəncərəsi kassada açılır');
   String cLimits(String wait, int cap) =>
       _c('limits', 'Təkrar: {t} · gündə ən çox {n} dəfə')
           .replaceAll('{t}', wait)
@@ -122,20 +122,20 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'quickPlaces': 'Till 1|Till 2|Bar|Entrance',
     'setupTitle': 'Set up card',
     'howTitle': 'How cards work',
-    'howEarn': 'Earning card: the customer taps their phone and earns a stamp or coins.',
-    'howSpend': 'Gift card: the customer taps and their gifts and coins open on the till.',
-    'howPlace': 'Stick each card at its spot and name it (e.g. “Till 1”) so you know where it is.',
+    'howEarn': '1. The customer taps their phone on the Qazan card at the till.',
+    'howSpend': '2. Their window opens on the till screen: add stamps, coins and gifts from there.',
+    'howPlace': 'One card per venue is enough. Stick it at the till and name it (e.g. “Till 1”).',
     'earnShort': 'Earns',
     'spendShort': 'Spends gifts',
     'earnTitle': 'Earning cards',
-    'spendTitle': 'Gift cards',
+    'spendTitle': 'Till cards',
     'unsetTitle': 'Cards not set up',
     'unsetBody': 'This card does nothing yet — set it up.',
     'earnChoiceBody': 'A tap earns a stamp or coins',
     'spendChoiceBody': 'A tap opens their gifts on the till',
     'doesCoins': '+{n} coins per tap',
     'doesStamps': '+{n} stamp per tap · {c}',
-    'doesSpend': 'Opens the customer’s gifts on the till',
+    'doesSpend': 'A tap opens the customer’s window on the till',
     'limits': 'Again: {t} · at most {n}× a day',
     'noName': 'Unnamed card',
     'lastTap': 'Last tap: {t}',
@@ -190,20 +190,20 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'quickPlaces': 'Касса 1|Касса 2|Бар|Вход',
     'setupTitle': 'Настройка карты',
     'howTitle': 'Как работают карты',
-    'howEarn': 'Карта начисления: клиент прикладывает телефон и получает штамп или coin.',
-    'howSpend': 'Карта подарков: клиент прикладывает телефон, и на кассе открываются его подарки и coin.',
-    'howPlace': 'Закрепите карту на месте и назовите её (например, «Касса 1»), чтобы было понятно, где она.',
+    'howEarn': '1. Клиент прикладывает телефон к карте Qazan на кассе.',
+    'howSpend': '2. На экране кассы открывается его окно: штампы, coin и подарки добавляются оттуда.',
+    'howPlace': 'Одной карты на заведение достаточно. Закрепите её у кассы и назовите (например, «Касса 1»).',
     'earnShort': 'Начисляет',
     'spendShort': 'Подарки',
     'earnTitle': 'Карты начисления',
-    'spendTitle': 'Карты подарков',
+    'spendTitle': 'Карты кассы',
     'unsetTitle': 'Не настроены',
     'unsetBody': 'Карта пока ничего не делает — настройте её.',
     'earnChoiceBody': 'Касание даёт штамп или coin',
     'spendChoiceBody': 'Касание открывает подарки на кассе',
     'doesCoins': '+{n} coin за касание',
     'doesStamps': '+{n} штамп за касание · {c}',
-    'doesSpend': 'Открывает подарки клиента на кассе',
+    'doesSpend': 'Касание открывает окно клиента на кассе',
     'limits': 'Повтор: {t} · не больше {n} раз в день',
     'noName': 'Карта без названия',
     'lastTap': 'Последнее касание: {t}',
@@ -258,20 +258,20 @@ const Map<String, Map<String, String>> _cards = <String, Map<String, String>>{
     'quickPlaces': 'Kasa 1|Kasa 2|Bar|Giriş',
     'setupTitle': 'Kartı ayarla',
     'howTitle': 'Kartlar nasıl çalışır',
-    'howEarn': 'Kazandıran kart: müşteri telefonunu dokundurur, damga veya coin kazanır.',
-    'howSpend': 'Hediye kartı: müşteri dokundurur, kasada hediyeleri ve coinleri açılır.',
-    'howPlace': 'Her kartı yerine yapıştır ve adını yaz (örn. “Kasa 1”), nerede olduğu belli olsun.',
+    'howEarn': '1. Müşteri telefonunu kasadaki Qazan kartına dokundurur.',
+    'howSpend': '2. Kasa ekranında müşterinin penceresi açılır: damga, coin ve hediyeleri oradan eklersin.',
+    'howPlace': 'Her mekânda tek kart yeter. Kartı kasaya yapıştır ve adını yaz (örn. “Kasa 1”).',
     'earnShort': 'Kazandırır',
     'spendShort': 'Hediye kullandırır',
     'earnTitle': 'Kazandıran kartlar',
-    'spendTitle': 'Hediye kartları',
+    'spendTitle': 'Kasa kartları',
     'unsetTitle': 'Ayarlanmamış kartlar',
     'unsetBody': 'Bu kart henüz hiçbir şey yapmıyor — ayarla.',
     'earnChoiceBody': 'Dokununca damga veya coin kazanır',
     'spendChoiceBody': 'Dokununca kasada hediyeleri açılır',
     'doesCoins': 'Her dokunuşta +{n} coin',
     'doesStamps': 'Her dokunuşta +{n} damga · {c}',
-    'doesSpend': 'Müşterinin hediyelerini kasada açar',
+    'doesSpend': 'Dokununca müşterinin penceresi kasada açılır',
     'limits': 'Tekrar: {t} · günde en çok {n} kez',
     'noName': 'İsimsiz kart',
     'lastTap': 'Son dokunuş: {t}',

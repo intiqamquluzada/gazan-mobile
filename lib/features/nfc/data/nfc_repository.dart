@@ -1,3 +1,4 @@
+import '../../business/domain/panel_models.dart';
 import 'dart:convert';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -70,7 +71,13 @@ class SpendStatus {
     required this.companyName,
     required this.rewards,
     required this.usedTitles,
+    this.events = const <SpendEvent>[],
+    this.coinBalance = 0,
   });
+
+  /// What the cashier did in this visit (stamps, coins, gifts).
+  final List<SpendEvent> events;
+  final int coinBalance;
 
   final String id;
   final String status; // OPEN | COMPLETED | CANCELLED | EXPIRED
@@ -92,6 +99,11 @@ class SpendStatus {
         usedTitles: ((j['usedTitles'] as List<dynamic>?) ?? const <dynamic>[])
             .map((dynamic t) => '$t')
             .toList(growable: false),
+        events: ((j['events'] as List<dynamic>?) ?? const <dynamic>[])
+            .whereType<Map<String, dynamic>>()
+            .map(SpendEvent.fromJson)
+            .toList(growable: false),
+        coinBalance: ((j['coinBalance'] as num?) ?? 0).toInt(),
       );
 }
 

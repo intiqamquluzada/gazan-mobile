@@ -11,19 +11,11 @@ import 'nfc_card_strings.dart';
 enum NfcPurpose { earn, spend, unset }
 
 extension NfcCardPurpose on NfcCard {
-  NfcPurpose get purpose => switch (kind) {
-        'STAMP' || 'POINTS' => NfcPurpose.earn,
-        'SPEND' => NfcPurpose.spend,
-        _ => NfcPurpose.unset,
-      };
+  /// One card per venue: every card opens the customer's till window.
+  NfcPurpose get purpose => NfcPurpose.spend;
 
   /// What a customer gets from this card, in one sentence.
-  String whatItDoes(S s) => switch (kind) {
-        'POINTS' => s.cDoesCoins(pointsValue),
-        'STAMP' => s.cDoesStamps(stampsValue, programTitle ?? s.cStamps),
-        'SPEND' => s.cDoesSpend,
-        _ => s.cUnsetBody,
-      };
+  String whatItDoes(S s) => s.cDoesSpend;
 
   String title(S s) {
     final String? l = label?.trim();
