@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -271,7 +272,7 @@ class NfcTapRow extends StatelessWidget {
     final String what = !tap.accepted
         ? nfcResultLabel(s, tap.result)
         : tap.stampsDelta > 0
-            ? '+${tap.stampsDelta} ${s.stampWord}'
+            ? '+${s.stampCount(tap.stampsDelta)}'
             : tap.pointsDelta > 0
                 ? '+${tap.pointsDelta} ${s.coinLabel}'
                 : s.cTapSpend;

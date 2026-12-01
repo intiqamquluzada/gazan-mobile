@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -34,7 +35,7 @@ class _AnalyticsState extends ConsumerState<BusinessAnalyticsScreen> {
           SegmentedButton<int>(
             segments: <ButtonSegment<int>>[
               for (final int d in const <int>[7, 30, 90])
-                ButtonSegment<int>(value: d, label: Text('$d ${s.daysWord}')),
+                ButtonSegment<int>(value: d, label: Text('${s.dayCount(d)}')),
             ],
             selected: <int>{_days},
             onSelectionChanged: (Set<int> v) =>

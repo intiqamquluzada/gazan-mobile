@@ -41,6 +41,14 @@
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
+		<!-- Languages the app ships, shown on the App Store page. -->
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>az</string>
+			<string>tr</string>
+			<string>ru</string>
+			<string>en</string>
+		</array>
 		<key>CFBundleName</key>
 		<string>qazan</string>
 		<key>CFBundlePackageType</key>

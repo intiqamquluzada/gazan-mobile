@@ -1,4 +1,4 @@
-import 'dart:ui' show PlatformDispatcher;
+import 'dart:ui' show Locale, PlatformDispatcher;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -162,6 +162,38 @@ final StateNotifierProvider<NotificationPrefsController, NotificationPrefs>
 /// you need to touch when introducing another locale.
 const List<String> kSupportedLanguages = <String>['az', 'en', 'ru', 'tr'];
 
+/// The language a fresh install starts in. The app serves Azerbaijan and
+/// Türkiye, and many phones there run in Russian or English:
+///  1. a phone in Azerbaijani, Turkish or Russian → that language;
+///  2. otherwise the phone's region: Azerbaijan → Azerbaijani,
+///     Türkiye → Turkish;
+///  3. otherwise English.
+String firstLaunchLanguage(List<Locale> deviceLocales) {
+  final Locale primary =
+      deviceLocales.isEmpty ? const Locale('en') : deviceLocales.first;
+  final String lang = primary.languageCode.toLowerCase();
+  if (lang == 'az' || lang == 'tr' || lang == 'ru') return lang;
+  // Region: the primary locale's country, else any listed locale's.
+  final List<String?> countries = <String?>[
+    primary.countryCode,
+    for (final Locale l in deviceLocales) l.countryCode,
+  ];
+  for (final String? c in countries) {
+    switch (c?.toUpperCase()) {
+      case 'AZ':
+        return 'az';
+      case 'TR':
+        return 'tr';
+    }
+  }
+  // A secondary phone language the app speaks (e.g. Azerbaijani second).
+  for (final Locale l in deviceLocales) {
+    final String code = l.languageCode.toLowerCase();
+    if (code == 'az' || code == 'tr' || code == 'ru') return code;
+  }
+  return 'en';
+}
+
 /// Holds the current UI language code and persists every change.
 class LanguageController extends StateNotifier<String> {
   LanguageController() : super('az') {
@@ -177,15 +209,8 @@ class LanguageController extends StateNotifier<String> {
       state = saved;
       return;
     }
-    // First launch: follow the phone. The app serves Azerbaijan and Türkiye,
-    // so a Turkish phone should not start in Azerbaijani.
-    final String device =
-        PlatformDispatcher.instance.locale.languageCode.toLowerCase();
-    if (kSupportedLanguages.contains(device)) {
-      state = device;
-    } else {
-      state = 'en';
-    }
+    // First launch: pick from the phone (the user can change it any time).
+    state = firstLaunchLanguage(PlatformDispatcher.instance.locales);
   }
 
   /// Switches the current language and writes it to disk so it

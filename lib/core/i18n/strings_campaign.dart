@@ -76,8 +76,8 @@ const Map<String, Map<String, String>> _campaign = <String, Map<String, String>>
     'giftActive': 'В продаже',
     'giftInactive': 'Не в продаже',
     'giftDeleteTitle': 'Удалить подарок?',
-    'giftDeleteBody': 'Уже купленные купоны остаются в силе.',
-    'programDeleteTitle': 'Удалить кампанию?',
+    'giftDeleteBody': 'Уже купленные подарки остаются в силе.',
+    'programDeleteTitle': 'Удалить акцию?',
     'programClosed': 'Завершена',
   },
   'tr': <String, String>{

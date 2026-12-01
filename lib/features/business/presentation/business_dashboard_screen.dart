@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -495,7 +496,7 @@ class _CustomerTile extends ConsumerWidget {
                     Text(c.nameOr(s.pCustomerFallback),
                         style: AppTextStyles.bodyLg),
                     Text(
-                      '${c.totalVisits} ${s.visitsWord} · ${c.rewardsClaimed} ${s.rewardWord}',
+                      '${s.visitCount(c.totalVisits)} · ${s.rewardCount(c.rewardsClaimed)}',
                       style: AppTextStyles.caption,
                     ),
                   ],

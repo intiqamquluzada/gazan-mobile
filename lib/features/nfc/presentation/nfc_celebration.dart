@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -138,7 +139,7 @@ class _CelebrationViewState extends ConsumerState<_CelebrationView>
       case NfcCelebrationKind.stamp:
         return (
           icon: Icons.approval_rounded,
-          title: '+${d.amount} ${s.stampWord}',
+          title: '+${s.stampCount(d.amount)}',
           tint: AppColors.caramel,
         );
       case NfcCelebrationKind.coin:

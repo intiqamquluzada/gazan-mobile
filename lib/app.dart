@@ -44,7 +44,11 @@ class QazanApp extends ConsumerWidget {
       ..invalidate(unreadCountProvider);
     return MaterialApp.router(
       title: AppVariant.isBusinessApp
-          ? (lang == 'az' ? 'Qazan Biznes' : 'Qazan İşletme')
+          ? (lang == 'az'
+              ? 'Qazan Biznes'
+              : lang == 'ru'
+                  ? 'Qazan Бизнес'
+                  : 'Qazan İşletme')
           : AppStrings.appName,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),

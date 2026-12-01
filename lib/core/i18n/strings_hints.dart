@@ -83,7 +83,7 @@ const Map<String, Map<String, String>> _hints = <String, Map<String, String>>{
     'hintPrice': 'напр. 4.50',
     'hintNotifTitle': 'напр. Сегодня скидка 20%!',
     'hintNotifBody': 'Текст, который увидят клиенты',
-    'hintPromoTitle': 'напр. 6-й кофе бесплатно',
+    'hintPromoTitle': 'напр. Купи 5 кофе — 6-й бесплатно',
     'hintPromoSubtitle': 'напр. The Bagel Bar — каждый день',
     'hintEmoji': 'напр. 🎉',
     'hintButtonText': 'напр. Получить карту',

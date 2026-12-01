@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -326,8 +327,8 @@ class _CardTile extends ConsumerWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-              '${card.stamps} / ${card.stampsRequired} ${s.stampWord} · '
-              '${card.totalRewardsClaimed} ${s.rewardWord}',
+              '${card.stamps} / ${s.stampCount(card.stampsRequired)} · '
+              '${s.rewardCount(card.totalRewardsClaimed)}',
               style: AppTextStyles.caption
                   .copyWith(color: AppColors.textSecondary)),
         ],

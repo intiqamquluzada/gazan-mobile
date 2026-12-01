@@ -1,3 +1,4 @@
+import '../../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -124,8 +125,8 @@ class LoyaltyCardWidget extends ConsumerWidget {
               children: <Widget>[
                 Text(
                   rewards > 0
-                      ? '$rewards ${s.rewardWord} ${s.readyWord}'
-                      : '$stamps / $required ${s.stampWord}',
+                      ? '${s.rewardCount(rewards)} ${s.readyWord}'
+                      : '$stamps / ${s.stampCount(required)}',
                   style: AppTextStyles.bodySm.copyWith(
                     color: p.textPrimary,
                     fontWeight: FontWeight.w600,

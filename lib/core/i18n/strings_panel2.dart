@@ -16,7 +16,7 @@ extension PanelStrings2 on S {
 
   String pRoleDemoteOwnerBody(String who) => switch (lang) {
         'en' => '$who is a business owner. They will lose access to their venue panel, programs and till.',
-        'ru' => '$who — владелец бизнеса. Доступ к панели заведения, программам и кассе будет закрыт.',
+        'ru' => '$who — владелец бизнеса. Он потеряет доступ к панели заведения, акциям и кассе.',
         'tr' => '$who bir işletme sahibi. Mekân paneline, programlara ve kasaya erişimini kaybedecek.',
         _ => '$who biznes sahibidir. Məkan panelinə, kampaniyalara və kassaya girişini itirəcək.',
       };
@@ -123,9 +123,9 @@ const Map<String, Map<String, String>> _panel2 = <String, Map<String, String>>{
     'pSpendSessionGone': 'Клиента уже обслужили или время сеанса истекло.',
     'pCustomerAtTill': 'Клиент ждёт на кассе',
     'pOpen': 'Открыть',
-    'pTillCardSub': 'Клиенты и подарки, ожидающие на кассе.',
+    'pTillCardSub': 'Здесь клиенты и подарки, ожидающие на кассе.',
     'pNfcTokenTitle': 'Код карты',
-    'pNfcTokenBody': 'Это устройство не умеет записывать NFC. Скопируйте код и запишите карту с Android-телефона.',
+    'pNfcTokenBody': 'Это устройство не может записывать NFC-карты. Скопируйте код и запишите карту с Android-телефона.',
     'pNfcRotateWarn': 'У карты будет новый код. Она не будет работать, пока её не перезапишут.',
     'pNfcRevokedContactAdmin': 'Карта отозвана — обратитесь к администратору',
     'pCopy': 'Копировать',

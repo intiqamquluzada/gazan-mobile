@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -178,7 +179,7 @@ class _ProgramTile extends ConsumerWidget {
             subtitle: Padding(
               padding: const EdgeInsets.only(top: 2),
               child: Text(
-                '${program.stampsRequired} ${s.stampWord} → ${program.rewardLabelOf(s, currency: ref.watch(myCompanyProvider).valueOrNull?.currency)}',
+                '${s.stampCount(program.stampsRequired)} → ${program.rewardLabelOf(s, currency: ref.watch(myCompanyProvider).valueOrNull?.currency)}',
                 style: AppTextStyles.bodySm,
               ),
             ),
@@ -792,7 +793,7 @@ class _PreviewCard extends ConsumerWidget {
           Text(title,
               style: AppTextStyles.h3.copyWith(color: AppColors.onDark)),
           const SizedBox(height: 4),
-          Text('$stamps ${s.stampWord} → $rewardLabel',
+          Text('${s.stampCount(stamps)} → $rewardLabel',
               style: AppTextStyles.bodySm.copyWith(
                 color: AppColors.onDark.withValues(alpha: 0.9),
               )),

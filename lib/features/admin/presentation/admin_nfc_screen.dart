@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -738,7 +739,7 @@ class _TapsState extends ConsumerState<_Taps> {
                                 !t.accepted
                                     ? nfcResultLabel(s, t.result)
                                     : t.stampsDelta > 0
-                                        ? '+${t.stampsDelta} ${s.stampWord}'
+                                        ? '+${s.stampCount(t.stampsDelta)}'
                                         : t.pointsDelta > 0
                                             ? '+${t.pointsDelta} ${s.coinLabel}'
                                             : s.cTapSpend,

@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -241,7 +242,7 @@ class _ManualState extends ConsumerState<BusinessManualScreen> {
                       _stamps > 1 ? () => setState(() => _stamps--) : null,
                   icon: const Icon(Icons.remove_circle_outline_rounded),
                 ),
-                Text('$_stamps ${s.stampWord}', style: AppTextStyles.h3),
+                Text('${s.stampCount(_stamps)}', style: AppTextStyles.h3),
                 IconButton(
                   onPressed:
                       _stamps < 10 ? () => setState(() => _stamps++) : null,

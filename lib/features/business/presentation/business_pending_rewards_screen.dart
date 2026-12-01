@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -311,7 +312,7 @@ class _PendingRewardsState extends ConsumerState<BusinessPendingRewardsScreen>
               leading: Icon(Icons.point_of_sale_rounded,
                   color: AppColors.caramel),
               title: Text(x.customerName),
-              subtitle: Text('${x.rewards.length} ${s.rewardWord}'),
+              subtitle: Text('${s.rewardCount(x.rewards.length)}'),
               trailing: const Icon(Icons.chevron_right_rounded),
               onTap: _windowOpen ? null : () => _open(x),
             ),

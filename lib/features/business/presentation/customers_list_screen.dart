@@ -1,3 +1,4 @@
+import '../../../core/i18n/plural.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -125,7 +126,7 @@ class _Row extends ConsumerWidget {
                   Text(c.nameOr(s.pCustomerFallback),
                       style: AppTextStyles.bodyLg),
                   Text(
-                    '${c.totalVisits} ${s.visitsWord} · ${s.lastVisit} ${AppFormat.dateTime(c.lastVisitAt)}',
+                    '${s.visitCount(c.totalVisits)} · ${s.lastVisit} ${AppFormat.dateTime(c.lastVisitAt)}',
                     style: AppTextStyles.caption,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,

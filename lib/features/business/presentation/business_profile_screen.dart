@@ -465,11 +465,23 @@ class _BusinessProfileScreenState extends ConsumerState<BusinessProfileScreen> {
                     child: DropdownButtonFormField<String>(
                       initialValue: _country,
                       decoration: InputDecoration(labelText: s.countryLabel),
-                      items: const <DropdownMenuItem<String>>[
+                      items: <DropdownMenuItem<String>>[
                         DropdownMenuItem<String>(
-                            value: 'AZ', child: Text('Azərbaycan')),
+                            value: 'AZ',
+                            child: Text(switch (s.lang) {
+                              'tr' => 'Azerbaycan',
+                              'ru' => 'Азербайджан',
+                              'en' => 'Azerbaijan',
+                              _ => 'Azərbaycan',
+                            })),
                         DropdownMenuItem<String>(
-                            value: 'TR', child: Text('Türkiyə')),
+                            value: 'TR',
+                            child: Text(switch (s.lang) {
+                              'tr' => 'Türkiye',
+                              'ru' => 'Турция',
+                              'en' => 'Türkiye',
+                              _ => 'Türkiyə',
+                            })),
                       ],
                       onChanged: (String? v) => setState(() {
                         _country = v ?? _country;
